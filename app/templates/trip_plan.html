@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-slate-50 dark:bg-slate-900 min-h-screen pb-32 transition-colors duration-300">
+    <!-- Hero Section -->
+    <div class="relative h-[45vh] min-h-[350px] w-full">
+        <div class="absolute inset-0 bg-slate-900/60 z-10"></div>
+        <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=1200&auto=format&fit=crop" 
+             alt="{{ plan.trip_title }}" 
+             class="w-full h-full object-cover"
+             id="hero-img">
+
+        <div class="absolute inset-0 z-20 flex flex-col justify-center items-center text-center px-4">
+            <div class="max-w-4xl w-full">
+                <!-- Back to Trips Link -->
+                <div class="flex justify-center mb-4">
+                    <a href="/past-trips"
+                        class="inline-flex items-center text-white/80 hover:text-white transition-opacity bg-white/10 hover:bg-white/20 backdrop-blur-md px-4 py-2 rounded-full text-sm font-medium border border-white/10">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> All Saved Trips
+                    </a>
+                </div>
+
+                <div class="inline-block px-4 py-1 mb-4 rounded-full bg-indigo-500/20 border border-indigo-500/50 backdrop-blur-sm">
+                    <span class="text-indigo-400 font-bold text-xs tracking-wider uppercase">
+                        <i class="fa-solid fa-compass mr-1"></i> {{ plan.mood_badge|default(trip.mood)|upper }} VIBE
+                    </span>
+                </div>
+
+                <h1 class="text-4xl md:text-6xl font-extrabold text-white leading-tight font-serif drop-shadow-md mb-4">
+                    {{ plan.emoji|default("✈️") }} {{ plan.trip_title|default("Custom Trip Plan") }}
+                </h1>
+
+                {% if plan.overview %}
+                <p class="text-lg md:text-xl text-white/90 font-light max-w-2xl mx-auto drop-shadow-sm">{{ plan.overview }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 md:px-6 mt-12 max-w-5xl">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left 2 Columns: Itinerary & Modifiers -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- Looping Questionnaire (Satisfaction Flow) -->
+                {% if not is_shared and not trip.completed %}
+                <div id="satisfaction-panel" class="bg-indigo-600 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden transition-all duration-500">
+                    <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none transform translate-y-8 translate-x-8">
+                        <i class="fa-solid fa-route text-9xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Are you satisfied with this itinerary?</h3>
+                    <p class="text-indigo-200 text-sm mb-6">You can finalize the trip plan using the Confirm Trip button below, or request modifications to specific sections here.</p>
+                    
+                    <div class="flex flex-wrap gap-4 items-center">
+                        <button onclick="toggleModificationForm()" class="px-6 py-3 bg-indigo-700 text-white font-bold rounded-xl border border-indigo-500 hover:bg-indigo-800 transition">
+                            <i class="fa-solid fa-sliders mr-2"></i> Modify Itinerary Sections
+                        </button>
+                    </div>
+
+                    <!-- Hidden Modification Form -->
+                    <div id="modification-form-container" class="hidden mt-8 pt-8 border-t border-indigo-500/50 animate-fade-in">
+                        <h4 class="text-lg font-bold mb-4 flex items-center text-white"><i class="fa-solid fa-pen-to-square mr-2"></i> Specify Modifications</h4>
+                        
+                        <form action="/update-trip-plan-details/{{ trip_id }}" method="POST" class="space-y-4 text-slate-800">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-200 uppercase mb-1">Destination</label>
+                                    <input type="text" name="destination_name" value="{{ trip.destination_name }}" class="w-full rounded-lg border-gray-300 py-2.5 px-3 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-200 uppercase mb-1">Mood/Vibe</label>
+                                    <select name="mood" class="w-full rounded-lg border-gray-300 py-2.5 px-3 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                                        {% for m in ['Happy', 'Sad', 'Angry', 'Calm', 'Peaceful', 'Devotional', 'Adventurous', 'Romantic'] %}
+                                        <option value="{{ m }}" {% if trip.mood == m %}selected{% endif %}>{{ m }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-200 uppercase mb-1">Budget (Rs.)</label>
+                                    <input type="number" name="budget" value="{{ trip.budget_pref|int }}" class="w-full rounded-lg border-gray-300 py-2.5 px-3 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-200 uppercase mb-1">Duration (Days)</label>
+                                    <input type="number" name="duration" value="{{ trip.duration }}" min="1" max="14" class="w-full rounded-lg border-gray-300 py-2.5 px-3 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-200 uppercase mb-1">Modify Attractions</label>
+                                    <textarea name="attractions" placeholder="e.g. Include historical forts, visit more scenic views..." rows="2" class="w-full rounded-lg border-gray-300 py-2 px-3 text-sm"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-200 uppercase mb-1">Modify Food & Restaurants</label>
+                                    <textarea name="restaurants" placeholder="e.g. Suggest vegan fine-dining options..." rows="2" class="w-full rounded-lg border-gray-300 py-2 px-3 text-sm"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-200 uppercase mb-1">Modify Hotel Details</label>
+                                    <textarea name="hotels" placeholder="e.g. Find luxury heritage hotels..." rows="2" class="w-full rounded-lg border-gray-300 py-2 px-3 text-sm"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-200 uppercase mb-1">Modify Transit / Transportation</label>
+                                    <textarea name="transportation" placeholder="e.g. Travel by private car instead of flight..." rows="2" class="w-full rounded-lg border-gray-300 py-2 px-3 text-sm"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-indigo-200 uppercase mb-1">Specific Travel Dates / Start Date</label>
+                                    <input type="text" name="travel_dates" placeholder="e.g. August 15 - August 20" class="w-full rounded-lg border-gray-300 py-2 px-3 text-sm">
+                                </div>
+                            </div>
+
+                            <div class="pt-4 flex justify-end">
+                                <button type="submit" class="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg transition shadow-md">
+                                    Apply Updates <i class="fa-solid fa-paper-plane ml-2"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Confirmed Summary Banner -->
+                {% if trip.completed %}
+                <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-3xl p-6 flex items-center text-emerald-800 dark:text-emerald-300">
+                    <i class="fa-solid fa-circle-check text-2xl text-emerald-500 mr-3"></i>
+                    <div>
+                        <p class="font-bold text-sm">This trip plan is finalized and confirmed!</p>
+                        <p class="text-xs opacity-80">You can download the travel PDF guide using the button below.</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Detailed Day-Wise Itinerary Layout -->
+                <div class="space-y-6">
+                    <h2 class="text-3xl font-extrabold text-slate-800 dark:text-white font-serif">Daily Itinerary Schedule</h2>
+                    
+                    {% for day in plan.day_wise_itinerary %}
+                    <div class="bg-white dark:bg-slate-850 rounded-2xl shadow-sm border border-slate-200/50 dark:border-slate-800 overflow-hidden">
+                        <!-- Day Header -->
+                        <div class="bg-slate-50 dark:bg-slate-800/50 px-6 py-4 flex justify-between items-center border-b border-slate-100 dark:border-slate-800">
+                            <span class="text-indigo-600 dark:text-indigo-400 font-extrabold text-lg flex items-center">
+                                <i class="fa-solid fa-calendar-day mr-2"></i> DAY {{ day.day_number }}
+                            </span>
+                            <span class="text-slate-500 dark:text-slate-400 text-sm font-medium">
+                                {{ day.date|default("Schedule") }}
+                            </span>
+                        </div>
+
+                        <!-- Schedule Items -->
+                        <div class="p-6 divide-y divide-slate-100 dark:divide-slate-800">
+                            {% for item in day.schedule %}
+                            <div class="py-4 first:pt-0 last:pb-0">
+                                <div class="flex flex-wrap items-start md:flex-nowrap gap-4">
+                                    <div class="text-orange-500 dark:text-orange-400 font-extrabold text-sm w-36 flex-shrink-0 flex items-center">
+                                        <i class="fa-regular fa-clock mr-2"></i> {{ item.time }}
+                                    </div>
+                                    
+                                    <div class="flex-1">
+                                        {% if item.restaurant_name %}
+                                        <!-- Restaurant Option -->
+                                        <h4 class="font-bold text-slate-800 dark:text-white text-base flex items-center">
+                                            <i class="fa-solid fa-utensils text-emerald-500 mr-2 text-sm"></i> {{ item.restaurant_name }}
+                                        </h4>
+                                        <p class="text-slate-600 dark:text-slate-350 text-sm mt-1 leading-relaxed">{{ item.description }}</p>
+                                        
+                                        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                                            <span><strong>Recommended:</strong> {{ item.recommendation }}</span>
+                                            <span>•</span>
+                                            <span><strong>Cost:</strong> {{ item.cost }}</span>
+                                        </div>
+                                        {% else %}
+                                        <!-- Attraction Option -->
+                                        <h4 class="font-bold text-slate-800 dark:text-white text-base flex items-center">
+                                            <i class="fa-solid fa-mountain-sun text-indigo-500 mr-2 text-sm"></i> {{ item.attraction_name }}
+                                        </h4>
+                                        <p class="text-slate-600 dark:text-slate-350 text-sm mt-1 leading-relaxed">{{ item.description }}</p>
+                                        
+                                        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                                            <span><strong>Open:</strong> {{ item.opening_hours }}</span>
+                                            <span>•</span>
+                                            <span><strong>Best Time:</strong> {{ item.best_time_to_visit }}</span>
+                                            <span>•</span>
+                                            <span><strong>Cost:</strong> {{ item.cost }}</span>
+                                        </div>
+                                        {% endif %}
+
+                                        <!-- Map Link -->
+                                        {% if item.google_maps_link %}
+                                        <a href="{{ item.google_maps_link }}" target="_blank" class="inline-flex items-center text-xs text-indigo-600 dark:text-indigo-400 hover:underline mt-3 font-semibold">
+                                            <i class="fa-solid fa-map-location-dot mr-1"></i> Open on Google Maps
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Daily Transit Stats -->
+                        {% if day.travel_transit %}
+                        <div class="bg-indigo-50/50 dark:bg-indigo-950/20 px-6 py-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between text-xs text-slate-600 dark:text-slate-400 gap-4">
+                            <span class="flex items-center">
+                                <i class="fa-solid fa-car-side text-indigo-500 mr-1.5"></i> 
+                                <strong>Transit Vibe:</strong> {{ day.travel_transit.local_transport_recommendation }}
+                            </span>
+                            <div class="flex gap-4">
+                                <span><strong>Est. Distance:</strong> {{ day.travel_transit.total_distance }}</span>
+                                <span><strong>Travel Time:</strong> {{ day.travel_transit.total_travel_time }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <!-- Confirm Trip Form (Primary Action at bottom of itinerary) -->
+                    {% if not is_shared and not trip.completed %}
+                    <div class="mt-12 p-8 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl text-white shadow-xl text-center relative overflow-hidden">
+                        <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none transform translate-y-4 translate-x-4">
+                            <i class="fa-solid fa-circle-check text-9xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">Ready to Finalize Your Plan?</h3>
+                        <p class="text-emerald-100 text-sm mb-6 max-w-md mx-auto">Confirm this itinerary to save your finalized route, generate your travel PDF guide, and view the complete booking summary details.</p>
+                        <form action="/confirm-trip-plan/{{ trip_id }}" method="POST" class="m-0">
+                            <button type="submit" id="confirm-trip-btn" class="w-full sm:w-auto px-8 py-4 bg-white text-emerald-600 hover:bg-emerald-50 font-extrabold text-base rounded-xl transition shadow-lg flex items-center justify-center mx-auto">
+                                <i class="fa-solid fa-circle-check mr-2 text-lg"></i> Confirm Trip
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- Right 1 Column: Stats, Weather, Safety -->
+            <div class="space-y-6">
+                
+                <!-- Weather Info Panel -->
+                {% if plan.weather_info %}
+                <div class="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-950/10 dark:to-blue-900/10 border border-indigo-100 dark:border-indigo-900/50 rounded-2xl p-6 shadow-sm">
+                    <h3 class="font-extrabold text-slate-800 dark:text-indigo-300 text-lg mb-3 flex items-center">
+                        <i class="fa-solid fa-cloud-sun text-indigo-500 mr-2 text-xl"></i> Local Weather
+                    </h3>
+                    <div class="space-y-2 text-sm text-slate-700 dark:text-slate-350">
+                        <p><strong>Temperature Range:</strong> {{ plan.weather_info.temperature }}</p>
+                        <p><strong>Forecast:</strong> {{ plan.weather_info.condition }}</p>
+                        <p class="text-xs text-indigo-600 dark:text-indigo-400 mt-2 leading-relaxed">
+                            <i class="fa-solid fa-circle-info mr-1"></i> {{ plan.weather_info.advice }}
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Detailed Budget Breakdown -->
+                {% if plan.budget_breakdown %}
+                <div class="bg-white dark:bg-slate-850 border border-slate-200/50 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+                    <h3 class="font-bold text-slate-800 dark:text-white text-lg mb-4 flex items-center">
+                        <i class="fa-solid fa-wallet text-emerald-500 mr-2"></i> Budget Breakdown
+                    </h3>
+                    
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-500 dark:text-slate-400">Transport:</span>
+                            <span class="font-bold text-slate-800 dark:text-white">₹{{ plan.budget_breakdown.transport|default(0) }}</span>
+                        </div>
+                        <div class="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-500 dark:text-slate-400">Food & Dining:</span>
+                            <span class="font-bold text-slate-800 dark:text-white">₹{{ plan.budget_breakdown.food|default(0) }}</span>
+                        </div>
+                        <div class="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-500 dark:text-slate-400">Entry Sights:</span>
+                            <span class="font-bold text-slate-800 dark:text-white">₹{{ plan.budget_breakdown.entry_fees|default(0) }}</span>
+                        </div>
+                        {% if plan.show_booking %}
+                        <div class="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-500 dark:text-slate-400">Hotel/Lodge:</span>
+                            <span class="font-bold text-slate-800 dark:text-white">₹{{ plan.budget_breakdown.hotel|default(0) }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="flex justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-500 dark:text-slate-400">Other/Misc:</span>
+                            <span class="font-bold text-slate-800 dark:text-white">₹{{ plan.budget_breakdown.other|default(0) }}</span>
+                        </div>
+                        <div class="flex justify-between pt-2 text-base font-extrabold text-slate-800 dark:text-white">
+                            <span>Estimated Total:</span>
+                            <span class="text-indigo-600 dark:text-indigo-400">₹{{ plan.budget_breakdown.total|default(trip.budget_pref) }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Packing Checklist -->
+                {% if plan.packing_checklist %}
+                <div class="bg-white dark:bg-slate-850 border border-slate-200/50 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+                    <h3 class="font-bold text-slate-800 dark:text-white text-lg mb-3 flex items-center">
+                        <i class="fa-solid fa-list-check text-indigo-500 mr-2"></i> Packing Checklist
+                    </h3>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-350">
+                        {% for pack in plan.packing_checklist %}
+                        <li class="flex items-center">
+                            <i class="fa-regular fa-square mr-2.5 text-slate-400"></i> {{ pack }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- Safety precautions & Advisor info -->
+                {% if plan.safety_precautions or plan.emergency_contacts %}
+                <div class="bg-rose-50/50 dark:bg-rose-950/10 border border-rose-100 dark:border-rose-900/50 rounded-2xl p-6 shadow-sm">
+                    <h3 class="font-bold text-rose-800 dark:text-rose-400 text-lg mb-3 flex items-center">
+                        <i class="fa-solid fa-shield-halved text-rose-500 mr-2"></i> Emergency Contacts
+                    </h3>
+                    <div class="space-y-2 text-xs text-rose-800 dark:text-rose-350">
+                        {% if plan.emergency_contacts %}
+                        <p><strong>National Helpline:</strong> 112</p>
+                        <p><strong>Tourist Helpline:</strong> {{ plan.emergency_contacts.tourist_helpline }}</p>
+                        <p><strong>Emergency Ambulance:</strong> {{ plan.emergency_contacts.ambulance }}</p>
+                        <p><strong>Medical Unit:</strong> {{ plan.emergency_contacts.local_hospital }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Sticky Bottom Action Bar -->
+<div class="fixed bottom-0 left-0 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 p-4 z-50 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]">
+    <div class="container mx-auto px-4 md:px-6 max-w-5xl flex flex-wrap md:flex-nowrap justify-between items-center gap-4">
+        
+        <!-- Left Side Tools: Flights, Hotels, and Directions (Relocated to Itinerary Options Page) -->
+        <div class="flex items-center gap-3 overflow-x-auto pb-2 md:pb-0 hide-scrollbar w-full md:w-auto">
+            {% if plan.show_booking %}
+            <a href="/book-flight?trip_id={{ trip_id }}&destination={{ plan.destination|urlencode }}"
+                class="flex items-center justify-center px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-xl transition font-medium text-sm whitespace-nowrap"
+                title="Book Flight">
+                <i class="fa-solid fa-plane mr-2"></i> Book Flight
+            </a>
+            <a href="/book-hotel?trip_id={{ trip_id }}&destination={{ plan.destination|urlencode }}"
+                class="flex items-center justify-center px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-xl transition font-medium text-sm whitespace-nowrap"
+                title="Book Hotel">
+                <i class="fa-solid fa-hotel mr-2"></i> Book Hotel
+            </a>
+            {% endif %}
+            
+            <a href="https://www.google.com/maps/search/?api=1&query={{ plan.destination|urlencode }}"
+                class="flex items-center justify-center px-4 py-2.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 rounded-xl transition font-semibold text-sm whitespace-nowrap"
+                title="Directions">
+                <i class="fa-solid fa-location-arrow mr-2"></i> Directions
+            </a>
+        </div>
+
+        <!-- Right Side: PDF Download -->
+        <div class="flex items-center gap-3 ml-auto">
+            {% if trip.completed or is_shared %}
+                <a href="/generate-pdf/{{ trip_id }}"
+                    class="flex items-center justify-center px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition font-bold text-sm whitespace-nowrap shadow-md">
+                    <i class="fa-solid fa-file-pdf mr-2"></i> Save PDF
+                </a>
+            {% else %}
+                <span class="text-xs text-slate-400 italic mr-2">Finalize the plan to generate PDF</span>
+                <button disabled
+                    class="flex items-center justify-center px-5 py-2.5 bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 rounded-xl font-bold text-sm whitespace-nowrap cursor-not-allowed">
+                    <i class="fa-solid fa-file-pdf mr-2"></i> Save PDF
+                </button>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function toggleModificationForm() {
+        const container = document.getElementById('modification-form-container');
+        if (container.classList.contains('hidden')) {
+            container.classList.remove('hidden');
+            container.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            container.classList.add('hidden');
+        }
+    }
+
+    // Quick search query fallback for background hero images based on destination
+    const destinationQuery = "{{ plan.destination|escape }}";
+    if (destinationQuery) {
+        fetch(`https://unsplash.com/napi/search/photos?query=${encodeURIComponent(destinationQuery)}&per_page=1`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.results && data.results.length > 0) {
+                    document.getElementById('hero-img').src = data.results[0].urls.regular;
+                }
+            })
+            .catch(err => console.log("Failed to load Unsplash hero image:", err));
+    }
+</script>
+{% endblock %}

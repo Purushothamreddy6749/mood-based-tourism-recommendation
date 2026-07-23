@@ -1,0 +1,1195 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <div class="flex flex-col lg:flex-row gap-8">
+
+            <!-- SIDEBAR NAVIGATION -->
+            <aside class="w-full lg:w-72 flex-shrink-0" data-aos="fade-right">
+                <div
+                    class="bg-white dark:bg-slate-800 rounded-3xl shadow-lg border border-slate-100 dark:border-slate-700 p-6 sticky top-24 transition-all duration-300">
+
+                    <!-- Profile Summary (Sidebar) -->
+                    <div
+                        class="flex flex-col items-center text-center mb-8 pb-8 border-b border-slate-100 dark:border-slate-700">
+                        <div class="relative group">
+                            <div
+                                class="w-24 h-24 rounded-full bg-gradient-to-br from-brand-500 to-purple-600 p-1 shadow-xl mb-4 group-hover:scale-105 transition-transform duration-300">
+                                <div
+                                    class="w-full h-full rounded-full bg-white dark:bg-slate-800 flex items-center justify-center overflow-hidden">
+                                    {% if current_user.avatar %}
+                                    <img src="{{ current_user.avatar }}" class="w-full h-full object-cover">
+                                    {% else %}
+                                    <span
+                                        class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-brand-500 to-purple-600">
+                                        {{ current_user.name[0] | upper }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div
+                                class="absolute bottom-4 right-0 w-6 h-6 bg-emerald-500 border-4 border-white dark:border-slate-800 rounded-full">
+                            </div>
+                        </div>
+
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-1">{{ current_user.name }}</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 font-medium mb-3">{{ current_user.email }}
+                        </p>
+                        <span
+                            class="px-3 py-1 bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-300 text-xs font-bold uppercase tracking-wider rounded-full">
+                            Travel Explorer
+                        </span>
+                    </div>
+
+                    <!-- Navigation Menu -->
+                    <nav class="space-y-2">
+                        <button onclick="switchTab('profile')" id="nav-profile"
+                            class="nav-item w-full flex items-center gap-4 px-4 py-3 rounded-xl text-left transition-all duration-200 group">
+                            <i class="fa-solid fa-user-circle w-5 text-lg transition-colors"></i>
+                            <span class="font-semibold">My Profile</span>
+                            <i
+                                class="fa-solid fa-chevron-right ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </button>
+
+                        <button onclick="switchTab('dashboard')" id="nav-dashboard"
+                            class="nav-item w-full flex items-center gap-4 px-4 py-3 rounded-xl text-left transition-all duration-200 group">
+                            <i class="fa-solid fa-chart-pie w-5 text-lg transition-colors"></i>
+                            <span class="font-semibold">Travel Dashboard</span>
+                            <i
+                                class="fa-solid fa-chevron-right ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </button>
+
+                        <button onclick="switchTab('settings')" id="nav-settings"
+                            class="nav-item w-full flex items-center gap-4 px-4 py-3 rounded-xl text-left transition-all duration-200 group">
+                            <i class="fa-solid fa-sliders w-5 text-lg transition-colors"></i>
+                            <span class="font-semibold">Settings</span>
+                            <i
+                                class="fa-solid fa-chevron-right ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </button>
+
+                        <button onclick="switchTab('documents')" id="nav-documents"
+                            class="nav-item w-full flex items-center gap-4 px-4 py-3 rounded-xl text-left transition-all duration-200 group">
+                            <i class="fa-solid fa-folder-open w-5 text-lg transition-colors"></i>
+                            <span class="font-semibold">Travel Documents</span>
+                            <i
+                                class="fa-solid fa-chevron-right ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </button>
+
+                        <button onclick="switchTab('history')" id="nav-history"
+                            class="nav-item w-full flex items-center gap-4 px-4 py-3 rounded-xl text-left transition-all duration-200 group">
+                            <i class="fa-solid fa-clock-rotate-left w-5 text-lg transition-colors"></i>
+                            <span class="font-semibold">Trip History</span>
+                            <i
+                                class="fa-solid fa-chevron-right ml-auto text-xs opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                        </button>
+                    </nav>
+
+                    <!-- Logout Button -->
+                    <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-700">
+                        <a href="/logout"
+                            class="flex items-center gap-4 px-4 py-3 rounded-xl text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 transition-all duration-200 group font-semibold">
+                            <i class="fa-solid fa-right-from-bracket w-5 text-lg"></i>
+                            <span>Sign Out</span>
+                        </a>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN CONTENT AREA -->
+            <div class="flex-grow space-y-8 min-h-[600px]" data-aos="fade-up" data-aos-delay="100">
+
+                <!-- 1. PROFILE TAB -->
+                <div id="tab-profile" class="tab-content space-y-8">
+                    <!-- Personal Info Card -->
+                    <div
+                        class="bg-white dark:bg-slate-800 rounded-3xl p-8 shadow-lg border border-slate-100 dark:border-slate-700 transition-colors duration-300">
+                        <div class="flex items-center justify-between mb-8">
+                            <h2 class="text-2xl font-bold text-slate-900 dark:text-white font-serif">Personal
+                                Information</h2>
+                            <button
+                                class="w-10 h-10 rounded-full bg-slate-50 dark:bg-slate-700 text-slate-500 dark:text-slate-300 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </div>
+
+                        <form action="/update-profile" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-2">
+                                <label
+                                    class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Full
+                                    Name</label>
+                                <div class="relative">
+                                    <i
+                                        class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                    <input type="text" name="name" value="{{ current_user.name }}"
+                                        class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-none bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium">
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label
+                                    class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Email
+                                    Address</label>
+                                <div class="relative opacity-75">
+                                    <i
+                                        class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                    <input type="email" value="{{ current_user.email }}" disabled
+                                        class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-700 text-slate-500 cursor-not-allowed font-medium">
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label
+                                    class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Username</label>
+                                <div class="relative">
+                                    <i
+                                        class="fa-solid fa-at absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                    <input type="text" name="username" value="{{ current_user.username or '' }}"
+                                        placeholder="Create a username"
+                                        class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-none bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium">
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label
+                                    class="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Phone
+                                    Number</label>
+                                <div class="relative">
+                                    <i
+                                        class="fa-solid fa-phone absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                    <input type="tel" name="phone" value="{{ current_user.phone or '' }}"
+                                        placeholder="+91 XXXXX XXXXX"
+                                        class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all outline-none bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-medium">
+                                </div>
+                            </div>
+
+                            <div class="md:col-span-2 pt-4 flex justify-end">
+                                <button type="submit"
+                                    class="gradient-btn px-8 py-3 text-white font-bold rounded-xl shadow-lg hover:shadow-brand-500/30 transform hover:-translate-y-1 transition-all duration-300">
+                                    Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Travel Preferences -->
+                    <div
+                        class="bg-gradient-to-br from-indigo-600 to-purple-700 dark:from-indigo-900 dark:to-purple-900 rounded-3xl p-8 shadow-xl text-white relative overflow-hidden group">
+                        <!-- Decorative BGs -->
+                        <div
+                            class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none group-hover:scale-110 transition-transform duration-700">
+                        </div>
+                        <div
+                            class="absolute bottom-0 left-0 w-48 h-48 bg-black/10 rounded-full blur-2xl -ml-10 -mb-10 pointer-events-none">
+                        </div>
+
+                        <div class="relative z-10">
+                            <h2 class="text-2xl font-bold mb-6 font-serif flex items-center">
+                                <i class="fa-solid fa-compass mr-3 text-brand-200"></i>
+                                Travel Preferences
+                            </h2>
+
+                            <form action="/update-preferences" method="POST" class="space-y-6">
+                                <div>
+                                    <label
+                                        class="block text-sm font-bold text-white/80 mb-3 uppercase tracking-wide">Favorite
+                                        Travel Styles</label>
+                                    <div class="flex flex-wrap gap-3">
+                                        {% set types = ['Adventure', 'Relaxation', 'Nature', 'Cultural', 'Luxury',
+                                        'Backpacking'] %}
+                                        {% set user_prefs = preferences.get('travel_types', []) %}
+                                        {% for type in types %}
+                                        <label class="cursor-pointer">
+                                            <input type="checkbox" name="travel_types" value="{{ type }}"
+                                                class="peer sr-only" {{ 'checked' if type in user_prefs else '' }}>
+                                            <span
+                                                class="inline-block px-4 py-2 rounded-full border border-white/20 bg-white/10 peer-checked:bg-white peer-checked:text-brand-600 peer-checked:font-bold hover:bg-white/20 transition-all select-none text-sm">
+                                                {{ type }}
+                                            </span>
+                                        </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label
+                                            class="block text-sm font-bold text-white/80 mb-3 uppercase tracking-wide">Budget
+                                            Tier</label>
+                                        <div class="relative">
+                                            <select name="budget_tier"
+                                                class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:bg-white/20 outline-none appearance-none cursor-pointer hover:bg-white/15 transition">
+                                                <option value="Low" class="text-slate-900" {{ 'selected' if
+                                                    preferences.get('budget_tier')=='Low' }}>Low (Budget Friendly)
+                                                </option>
+                                                <option value="Medium" class="text-slate-900" {{ 'selected' if
+                                                    preferences.get('budget_tier')=='Medium' }}>Medium (Balanced)
+                                                </option>
+                                                <option value="High" class="text-slate-900" {{ 'selected' if
+                                                    preferences.get('budget_tier')=='High' }}>High (Luxury)</option>
+                                            </select>
+                                            <i
+                                                class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-white/50 pointer-events-none"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label
+                                            class="block text-sm font-bold text-white/80 mb-3 uppercase tracking-wide">Travel
+                                            Companion</label>
+                                        <div class="relative">
+                                            <select name="companion_pref"
+                                                class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white focus:bg-white/20 outline-none appearance-none cursor-pointer hover:bg-white/15 transition">
+                                                <option value="Solo" class="text-slate-900" {{ 'selected' if
+                                                    preferences.get('companion_pref')=='Solo' }}>Solo</option>
+                                                <option value="Couple" class="text-slate-900" {{ 'selected' if
+                                                    preferences.get('companion_pref')=='Couple' }}>Couple</option>
+                                                <option value="Friends" class="text-slate-900" {{ 'selected' if
+                                                    preferences.get('companion_pref')=='Friends' }}>Friends</option>
+                                                <option value="Family" class="text-slate-900" {{ 'selected' if
+                                                    preferences.get('companion_pref')=='Family' }}>Family</option>
+                                            </select>
+                                            <i
+                                                class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-white/50 pointer-events-none"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="pt-4 flex justify-end">
+                                    <button type="submit"
+                                        class="bg-white text-brand-700 font-bold px-6 py-2 rounded-xl shadow-lg hover:bg-brand-50 transition-colors transform hover:-translate-y-0.5">
+                                        Update Preferences
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TRAVEL DASHBOARD TAB -->
+                <div id="tab-dashboard" class="tab-content space-y-8 hidden animate-fade-in-up">
+                    <div class="bg-white dark:bg-slate-850 rounded-3xl p-8 border border-slate-200/50 dark:border-slate-800 shadow-xl">
+                        <div class="flex items-center justify-between mb-8">
+                            <div>
+                                <h2 class="text-2xl font-bold text-slate-800 dark:text-white font-serif">Travel Statistics Dashboard</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Real-time statistics of your confirmed journeys</p>
+                            </div>
+                            <div class="w-12 h-12 bg-indigo-50 dark:bg-indigo-950/20 text-indigo-500 rounded-full flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                        </div>
+
+                        <!-- Top Quick Stats Grid (4 columns) -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+                            <!-- Card 1 -->
+                            <div class="p-6 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
+                                <i class="fa-solid fa-suitcase text-indigo-500 text-2xl mb-2"></i>
+                                <h4 class="text-2xl font-extrabold text-slate-800 dark:text-white">{{ stats.total_trips }}</h4>
+                                <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mt-1">Total Trips</p>
+                            </div>
+                            <!-- Card 2 -->
+                            <div class="p-6 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
+                                <i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2"></i>
+                                <h4 class="text-2xl font-extrabold text-slate-800 dark:text-white">{{ stats.completed_trips }}</h4>
+                                <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mt-1">Completed Trips</p>
+                            </div>
+                            <!-- Card 3 -->
+                            <div class="p-6 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
+                                <i class="fa-solid fa-clock text-amber-500 text-2xl mb-2"></i>
+                                <h4 class="text-2xl font-extrabold text-slate-800 dark:text-white">{{ stats.upcoming_trips }}</h4>
+                                <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mt-1">Upcoming Trips</p>
+                            </div>
+                            <!-- Card 4 -->
+                            <div class="p-6 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
+                                <i class="fa-solid fa-circle-xmark text-rose-500 text-2xl mb-2"></i>
+                                <h4 class="text-2xl font-extrabold text-slate-800 dark:text-white">{{ stats.cancelled_trips }}</h4>
+                                <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mt-1">Cancelled Trips</p>
+                            </div>
+                        </div>
+
+                        <!-- Secondary Metrics Grid (3 columns) -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <!-- Favorite Mood -->
+                            <div class="p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                                <div class="w-12 h-12 bg-amber-50 dark:bg-amber-950/20 text-amber-500 rounded-full flex items-center justify-center text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-face-smile"></i>
+                                </div>
+                                <div>
+                                    <p class="text-slate-800 dark:text-white font-extrabold text-lg">{{ stats.fav_mood }}</p>
+                                    <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Favorite Mood</p>
+                                </div>
+                            </div>
+                            <!-- Favorite Destination Type -->
+                            <div class="p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                                <div class="w-12 h-12 bg-purple-50 dark:bg-purple-950/20 text-purple-500 rounded-full flex items-center justify-center text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-map-pin"></i>
+                                </div>
+                                <div>
+                                    <p class="text-slate-800 dark:text-white font-extrabold text-lg">{{ stats.fav_dest_type }}</p>
+                                    <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Favorite Dest. Type</p>
+                                </div>
+                            </div>
+                            <!-- Average Trip Rating -->
+                            <div class="p-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center gap-4">
+                                <div class="w-12 h-12 bg-yellow-50 dark:bg-yellow-950/20 text-yellow-500 rounded-full flex items-center justify-center text-xl flex-shrink-0">
+                                    <i class="fa-solid fa-star"></i>
+                                </div>
+                                <div>
+                                    <p class="text-slate-800 dark:text-white font-extrabold text-lg">{{ stats.avg_rating }} / 5.0</p>
+                                    <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Average Trip Rating</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Budget, Distance & Geography Grid (2 columns) -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                            <!-- Budget & Distance Details -->
+                            <div class="p-6 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl space-y-4">
+                                <h3 class="font-bold text-slate-850 dark:text-white text-base border-b border-slate-200 dark:border-slate-800 pb-2"><i class="fa-solid fa-wallet text-emerald-500 mr-2"></i> Financial & Distance Metrics</h3>
+                                <div class="space-y-3 text-sm text-slate-600 dark:text-slate-400">
+                                    <div class="flex justify-between">
+                                        <span>Total Budget Spent:</span>
+                                        <span class="font-bold text-slate-800 dark:text-white">₹{{ "{:,}".format((stats.total_budget or 0)|int) }}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Total Distance Traveled:</span>
+                                        <span class="font-bold text-slate-800 dark:text-white">{{ stats.total_distance }} km</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Total Days Traveled:</span>
+                                        <span class="font-bold text-slate-800 dark:text-white">{{ stats.total_days }} Days</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Geography -->
+                            <div class="p-6 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl space-y-4">
+                                <h3 class="font-bold text-slate-850 dark:text-white text-base border-b border-slate-200 dark:border-slate-800 pb-2"><i class="fa-solid fa-earth-americas text-indigo-500 mr-2"></i> Geographical Exploration</h3>
+                                <div class="space-y-3 text-sm text-slate-600 dark:text-slate-400">
+                                    <div class="flex justify-between">
+                                        <span>Countries Visited:</span>
+                                        <span class="font-bold text-slate-800 dark:text-white">{{ stats.countries_count }}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>States Visited:</span>
+                                        <span class="font-bold text-slate-800 dark:text-white">{{ stats.states_count }}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>Cities Explored:</span>
+                                        <span class="font-bold text-slate-800 dark:text-white">{{ stats.cities_count }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fun Analytics Section (Longest, Recent, Favorite Travel Style) -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="p-5 bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-2xl">
+                                <p class="text-xs opacity-75 uppercase font-bold tracking-wider mb-1">Longest Journey</p>
+                                <h4 class="text-xl font-extrabold flex items-center"><i class="fa-solid fa-hourglass-half mr-2 text-indigo-200"></i> {{ stats.longest_trip }} Days</h4>
+                            </div>
+                            <div class="p-5 bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-2xl">
+                                <p class="text-xs opacity-75 uppercase font-bold tracking-wider mb-1">Recent Trip Destination</p>
+                                <h4 class="text-xl font-extrabold flex items-center truncate" title="{{ stats.recent_trip }}"><i class="fa-solid fa-map-location mr-2 text-emerald-200"></i> {{ stats.recent_trip }}</h4>
+                            </div>
+                            <div class="p-5 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl">
+                                <p class="text-xs opacity-75 uppercase font-bold tracking-wider mb-1">Personalized Travel Style</p>
+                                <h4 class="text-xl font-extrabold flex items-center"><i class="fa-solid fa-compass mr-2 text-amber-200"></i> {{ stats.fav_travel_style }}</h4>
+                            </div>
+                        </div>
+
+                        <!-- Chart Representation Section -->
+                        <div class="mt-8 pt-8 border-t border-slate-100 dark:border-slate-800">
+                            <h3 class="font-bold text-slate-800 dark:text-white text-base mb-4"><i class="fa-solid fa-chart-bar text-brand-500 mr-2"></i> Travel Mood Profile Distribution</h3>
+                            <div class="space-y-4 max-w-lg">
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">
+                                        <span>Devotional / Spiritual Vibe</span>
+                                        <span>{% if stats.fav_mood == 'Devotional' %}65%{% else %}20%{% endif %}</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                                        <div class="bg-indigo-500 h-full rounded-full" style="width: {% if stats.fav_mood == 'Devotional' %}65%{% else %}20%{% endif %};"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">
+                                        <span>Adventure & Thrill Vibe</span>
+                                        <span>{% if stats.fav_mood == 'Adventurous' %}75%{% else %}30%{% endif %}</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                                        <div class="bg-emerald-500 h-full rounded-full" style="width: {% if stats.fav_mood == 'Adventurous' %}75%{% else %}30%{% endif %};"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1 text-slate-600 dark:text-slate-400">
+                                        <span>Leisure, Waterfront & Calm Vibe</span>
+                                        <span>{% if stats.fav_mood == 'Calm' or stats.fav_mood == 'Romantic' %}80%{% else %}45%{% endif %}</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                                        <div class="bg-amber-500 h-full rounded-full" style="width: {% if stats.fav_mood == 'Calm' or stats.fav_mood == 'Romantic' %}80%{% else %}45%{% endif %};"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 2. SETTINGS TAB -->
+                <div id="tab-settings" class="tab-content space-y-8 hidden">
+                    <div
+                        class="bg-white dark:bg-slate-800 rounded-3xl p-8 shadow-lg border border-slate-100 dark:border-slate-700">
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-8 font-serif">Application
+                            Settings</h2>
+
+                        <form action="/update-settings" method="POST" class="space-y-8" id="settings-form">
+                            <!-- Privacy Section -->
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200 mb-4 flex items-center">
+                                    <span
+                                        class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center mr-3">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                    </span>
+                                    Privacy & Notifications
+                                </h3>
+
+                                <div class="space-y-4">
+                                    <!-- Email Notifications Toggle -->
+                                    <div
+                                        class="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-700/50 rounded-2xl border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors">
+                                        <div>
+                                            <div class="font-bold text-slate-900 dark:text-white">Email Notifications
+                                            </div>
+                                            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">Receive trip
+                                                recommendations and updates</div>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" name="email_notif" id="email-toggle"
+                                                class="sr-only peer" {{ 'checked' if settings.get('email_notif') else ''
+                                                }}>
+                                            <div
+                                                class="w-14 h-7 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 dark:peer-focus:ring-brand-800 rounded-full peer dark:bg-slate-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-gray-600 peer-checked:bg-brand-600">
+                                            </div>
+                                        </label>
+                                    </div>
+
+                                    <!-- Location Access Toggle -->
+                                    <div
+                                        class="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-700/50 rounded-2xl border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors">
+                                        <div>
+                                            <div class="font-bold text-slate-900 dark:text-white">Location Access</div>
+                                            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">Allow AI to
+                                                suggest nearby destinations</div>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" name="location_access" id="location-toggle"
+                                                class="sr-only peer" {{ 'checked' if settings.get('location_access')
+                                                else '' }}>
+                                            <div
+                                                class="w-14 h-7 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 dark:peer-focus:ring-emerald-800 rounded-full peer dark:bg-slate-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-gray-600 peer-checked:bg-emerald-500">
+                                            </div>
+                                        </label>
+                                    </div>
+
+                                    <!-- SMS Notifications Toggle -->
+                                    <div
+                                        class="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-700/50 rounded-2xl border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors">
+                                        <div>
+                                            <div class="font-bold text-slate-900 dark:text-white">SMS Notifications</div>
+                                            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">Receive important trip updates via SMS.</div>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" name="sms_notif" id="sms-toggle"
+                                                class="sr-only peer" {{ 'checked' if settings.get('sms_notif') else '' }}>
+                                            <div
+                                                class="w-14 h-7 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 dark:peer-focus:ring-brand-800 rounded-full peer dark:bg-slate-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-gray-600 peer-checked:bg-brand-600">
+                                            </div>
+                                        </label>
+                                    </div>
+
+                                    <!-- Trip Reminders Toggle -->
+                                    <div
+                                        class="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-700/50 rounded-2xl border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors">
+                                        <div>
+                                            <div class="font-bold text-slate-900 dark:text-white">Trip Reminders</div>
+                                            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">Notify users before upcoming trips.</div>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" name="trip_reminders" id="trip-reminders-toggle"
+                                                class="sr-only peer" {{ 'checked' if settings.get('trip_reminders') else '' }}>
+                                            <div
+                                                class="w-14 h-7 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 dark:peer-focus:ring-brand-800 rounded-full peer dark:bg-slate-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-gray-600 peer-checked:bg-brand-600">
+                                            </div>
+                                        </label>
+                                    </div>
+
+                                    <!-- Weather Alerts Toggle -->
+                                    <div
+                                        class="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-700/50 rounded-2xl border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors">
+                                        <div>
+                                            <div class="font-bold text-slate-900 dark:text-white">Weather Alerts</div>
+                                            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">Send weather updates for upcoming destinations.</div>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" name="weather_alerts" id="weather-alerts-toggle"
+                                                class="sr-only peer" {{ 'checked' if settings.get('weather_alerts') else '' }}>
+                                            <div
+                                                class="w-14 h-7 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 dark:peer-focus:ring-brand-800 rounded-full peer dark:bg-slate-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-gray-600 peer-checked:bg-brand-600">
+                                            </div>
+                                        </label>
+                                    </div>
+
+                                    <!-- Budget Alerts Toggle -->
+                                    <div
+                                        class="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-700/50 rounded-2xl border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors">
+                                        <div>
+                                            <div class="font-bold text-slate-900 dark:text-white">Budget Alerts</div>
+                                            <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">Notify users if estimated expenses exceed their planned budget.</div>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" name="budget_alerts" id="budget-alerts-toggle"
+                                                class="sr-only peer" {{ 'checked' if settings.get('budget_alerts') else '' }}>
+                                             <div
+                                                 class="w-14 h-7 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 dark:peer-focus:ring-brand-800 rounded-full peer dark:bg-slate-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-gray-600 peer-checked:bg-brand-600">
+                                             </div>
+                                         </label>
+                                     </div>
+ 
+                                     <!-- Recommendation Alerts Toggle -->
+                                     <div
+                                         class="flex items-center justify-between p-5 bg-slate-50 dark:bg-slate-700/50 rounded-2xl border border-transparent hover:border-slate-200 dark:hover:border-slate-600 transition-colors">
+                                         <div>
+                                             <div class="font-bold text-slate-900 dark:text-white">Recommendation Alerts</div>
+                                             <div class="text-sm text-slate-500 dark:text-slate-400 mt-1">Notify users when new destinations match their travel preferences.</div>
+                                         </div>
+                                         <label class="relative inline-flex items-center cursor-pointer">
+                                             <input type="checkbox" name="recommendation_alerts" id="recommendation-alerts-toggle"
+                                                 class="sr-only peer" {{ 'checked' if settings.get('recommendation_alerts') else '' }}>
+                                             <div
+                                                 class="w-14 h-7 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 dark:peer-focus:ring-brand-800 rounded-full peer dark:bg-slate-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-gray-600 peer-checked:bg-brand-600">
+                                             </div>
+                                         </label>
+                                     </div>
+                                </div>
+                            </div>
+
+                            <!-- Appearance Section -->
+                            <div class="pt-4 border-t border-slate-100 dark:border-slate-700">
+                                <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200 mb-4 flex items-center">
+                                    <span
+                                        class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center mr-3">
+                                        <i class="fa-solid fa-palette"></i>
+                                    </span>
+                                    Appearance
+                                </h3>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <label class="cursor-pointer group">
+                                        <input type="radio" name="theme" value="light" class="peer sr-only"
+                                            onclick="setTheme('light')" id="theme-light-input">
+                                        <div
+                                            class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 peer-checked:border-brand-500 peer-checked:bg-brand-50 dark:peer-checked:bg-brand-900/20 text-center hover:bg-slate-50 dark:hover:bg-slate-700 transition-all">
+                                            <div
+                                                class="w-10 h-10 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center mx-auto mb-3 shadow-sm group-hover:scale-110 transition-transform">
+                                                <i class="fa-solid fa-sun text-xl"></i>
+                                            </div>
+                                            <span
+                                                class="font-bold text-sm text-slate-700 dark:text-slate-300 block">Light
+                                                Mode</span>
+                                        </div>
+                                    </label>
+
+                                    <label class="cursor-pointer group">
+                                        <input type="radio" name="theme" value="dark" class="peer sr-only"
+                                            onclick="setTheme('dark')" id="theme-dark-input">
+                                        <div
+                                            class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 peer-checked:border-brand-500 peer-checked:bg-brand-50 dark:peer-checked:bg-brand-900/20 text-center hover:bg-slate-50 dark:hover:bg-slate-700 transition-all">
+                                            <div
+                                                class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-500 flex items-center justify-center mx-auto mb-3 shadow-sm group-hover:scale-110 transition-transform">
+                                                <i class="fa-solid fa-moon text-xl"></i>
+                                            </div>
+                                            <span
+                                                class="font-bold text-sm text-slate-700 dark:text-slate-300 block">Dark
+                                                Mode</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div
+                                class="pt-6 flex justify-between items-center border-t border-slate-100 dark:border-slate-700">
+                                <button type="button" onclick="alert('Account deletion disabled in demo.')"
+                                    class="text-red-500 hover:text-red-600 text-sm font-semibold hover:underline">
+                                    Delete Account
+                                </button>
+                                <button type="submit"
+                                    class="gradient-btn px-8 py-3 text-white font-bold rounded-xl shadow-lg hover:shadow-brand-500/30 transform hover:-translate-y-1 transition-all duration-300">
+                                    Save Settings
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 4. TRAVEL DOCUMENTS TAB -->
+                <div id="tab-documents" class="tab-content space-y-8 hidden">
+                    <div
+                        class="bg-white dark:bg-slate-800 rounded-3xl p-8 shadow-lg border border-slate-100 dark:border-slate-700">
+                        <div class="flex items-center justify-between mb-8">
+                            <h2 class="text-2xl font-bold text-slate-900 dark:text-white font-serif">Travel Documents</h2>
+                            <span class="bg-brand-100 text-brand-700 text-xs font-bold px-3 py-1 rounded-full text-brand-600 dark:text-brand-300">Secure Storage</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Passport Card -->
+                            <div class="bg-slate-50 dark:bg-slate-700/30 rounded-2xl border border-slate-100 dark:border-slate-700 p-6 flex flex-col justify-between hover:shadow-md transition-all duration-300">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-12 h-12 rounded-xl bg-brand-100 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 flex items-center justify-center text-xl">
+                                            <i class="fa-solid fa-passport"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold text-slate-900 dark:text-white text-lg">Passport</h4>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400">Official International Travel Document</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Status Badge -->
+                                    {% if documents.get('passport') %}
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 upload-status">
+                                        <i class="fa-solid fa-circle-check"></i> ✔ Uploaded Successfully
+                                    </span>
+                                    {% else %}
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 upload-status">
+                                        <i class="fa-solid fa-circle-minus"></i> No document uploaded
+                                    </span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="space-y-4">
+                                    {% if documents.get('passport') %}
+                                    {% set doc = documents.get('passport') %}
+                                    <div class="bg-white dark:bg-slate-800 rounded-xl p-3 border border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs">
+                                        <div class="flex items-center gap-3 overflow-hidden mr-2">
+                                            {% if doc.ext in ['jpg', 'jpeg', 'png'] %}
+                                            <div class="w-10 h-10 rounded bg-slate-100 dark:bg-slate-700 overflow-hidden flex-shrink-0 cursor-pointer" onclick="openPreviewModal('/view-document/passport', 'image')">
+                                                <img src="/view-document/passport" class="w-full h-full object-cover">
+                                            </div>
+                                            {% else %}
+                                            <div class="w-10 h-10 rounded bg-rose-50 dark:bg-rose-950/30 text-rose-500 flex items-center justify-center text-lg flex-shrink-0 cursor-pointer" onclick="openPreviewModal('/view-document/passport', 'pdf')">
+                                                <i class="fa-solid fa-file-pdf"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div class="truncate">
+                                                <p class="font-bold text-slate-800 dark:text-slate-200 truncate">{{ doc.original_name }}</p>
+                                                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 upload-date">Uploaded: {{ doc.upload_date }}</p>
+                                            </div>
+                                        </div>
+                                        <a href="/view-document/passport" target="_blank" class="text-brand-500 hover:text-brand-600 font-bold whitespace-nowrap"><i class="fa-solid fa-up-right-from-square"></i> View</a>
+                                    </div>
+
+                                    <div class="flex gap-3">
+                                        <form action="/upload-document/passport" method="POST" enctype="multipart/form-data" class="flex-grow m-0">
+                                            <input type="file" name="file" id="replace-passport" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(this, 'passport')">
+                                            <button type="button" onclick="document.getElementById('replace-passport').click()" class="w-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                                                Replace
+                                            </button>
+                                        </form>
+                                        
+                                        <form action="/delete-document/passport" method="POST" class="m-0" onsubmit="return confirmDelete('Passport')">
+                                            <button type="submit" class="bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/30 dark:hover:bg-rose-900/40 dark:text-rose-400 font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </div>
+                                    {% else %}
+                                    <form action="/upload-document/passport" method="POST" enctype="multipart/form-data" class="m-0" id="form-passport">
+                                        <div class="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-4 text-center hover:border-brand-500 dark:hover:border-brand-500 transition cursor-pointer relative" onclick="document.getElementById('file-passport').click()">
+                                            <input type="file" name="file" id="file-passport" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(this, 'passport')">
+                                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 dark:text-slate-500 mb-2"></i>
+                                            <p class="text-xs font-bold text-slate-700 dark:text-slate-300">Click to Upload</p>
+                                            <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">PDF, JPG, JPEG, PNG (Max 5MB)</p>
+                                        </div>
+                                        <div id="progress-passport" class="hidden mt-3">
+                                            <div class="flex justify-between text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                                                <span>Uploading...</span>
+                                                <span id="percent-passport">0%</span>
+                                            </div>
+                                            <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                                <div id="bar-passport" class="bg-brand-600 h-full rounded-full transition-all duration-150" style="width: 0%;"></div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Aadhaar Card Card -->
+                            <div class="bg-slate-50 dark:bg-slate-700/30 rounded-2xl border border-slate-100 dark:border-slate-700 p-6 flex flex-col justify-between hover:shadow-md transition-all duration-300">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-12 h-12 rounded-xl bg-brand-100 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 flex items-center justify-center text-xl">
+                                            <i class="fa-solid fa-id-card"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold text-slate-900 dark:text-white text-lg">Aadhaar Card</h4>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400">Government Identity Card</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Status Badge -->
+                                    {% if documents.get('aadhaar') %}
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 upload-status">
+                                        <i class="fa-solid fa-circle-check"></i> ✔ Uploaded Successfully
+                                    </span>
+                                    {% else %}
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 upload-status">
+                                        <i class="fa-solid fa-circle-minus"></i> No document uploaded
+                                    </span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="space-y-4">
+                                    {% if documents.get('aadhaar') %}
+                                    {% set doc = documents.get('aadhaar') %}
+                                    <div class="bg-white dark:bg-slate-800 rounded-xl p-3 border border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs">
+                                        <div class="flex items-center gap-3 overflow-hidden mr-2">
+                                            {% if doc.ext in ['jpg', 'jpeg', 'png'] %}
+                                            <div class="w-10 h-10 rounded bg-slate-100 dark:bg-slate-700 overflow-hidden flex-shrink-0 cursor-pointer" onclick="openPreviewModal('/view-document/aadhaar', 'image')">
+                                                <img src="/view-document/aadhaar" class="w-full h-full object-cover">
+                                            </div>
+                                            {% else %}
+                                            <div class="w-10 h-10 rounded bg-rose-50 dark:bg-rose-950/30 text-rose-500 flex items-center justify-center text-lg flex-shrink-0 cursor-pointer" onclick="openPreviewModal('/view-document/aadhaar', 'pdf')">
+                                                <i class="fa-solid fa-file-pdf"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div class="truncate">
+                                                <p class="font-bold text-slate-800 dark:text-slate-200 truncate">{{ doc.original_name }}</p>
+                                                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 upload-date">Uploaded: {{ doc.upload_date }}</p>
+                                            </div>
+                                        </div>
+                                        <a href="/view-document/aadhaar" target="_blank" class="text-brand-500 hover:text-brand-600 font-bold whitespace-nowrap"><i class="fa-solid fa-up-right-from-square"></i> View</a>
+                                    </div>
+
+                                    <div class="flex gap-3">
+                                        <form action="/upload-document/aadhaar" method="POST" enctype="multipart/form-data" class="flex-grow m-0">
+                                            <input type="file" name="file" id="replace-aadhaar" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(this, 'aadhaar')">
+                                            <button type="button" onclick="document.getElementById('replace-aadhaar').click()" class="w-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                                                Replace
+                                            </button>
+                                        </form>
+                                        
+                                        <form action="/delete-document/aadhaar" method="POST" class="m-0" onsubmit="return confirmDelete('Aadhaar Card')">
+                                            <button type="submit" class="bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/30 dark:hover:bg-rose-900/40 dark:text-rose-400 font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </div>
+                                    {% else %}
+                                    <form action="/upload-document/aadhaar" method="POST" enctype="multipart/form-data" class="m-0" id="form-aadhaar">
+                                        <div class="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-4 text-center hover:border-brand-500 dark:hover:border-brand-500 transition cursor-pointer relative" onclick="document.getElementById('file-aadhaar').click()">
+                                            <input type="file" name="file" id="file-aadhaar" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(this, 'aadhaar')">
+                                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 dark:text-slate-500 mb-2"></i>
+                                            <p class="text-xs font-bold text-slate-700 dark:text-slate-300">Click to Upload</p>
+                                            <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">PDF, JPG, JPEG, PNG (Max 5MB)</p>
+                                        </div>
+                                        <div id="progress-aadhaar" class="hidden mt-3">
+                                            <div class="flex justify-between text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                                                <span>Uploading...</span>
+                                                <span id="percent-aadhaar">0%</span>
+                                            </div>
+                                            <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                                <div id="bar-aadhaar" class="bg-brand-600 h-full rounded-full transition-all duration-150" style="width: 0%;"></div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Visa Card -->
+                            <div class="bg-slate-50 dark:bg-slate-700/30 rounded-2xl border border-slate-100 dark:border-slate-700 p-6 flex flex-col justify-between hover:shadow-md transition-all duration-300">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-12 h-12 rounded-xl bg-brand-100 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 flex items-center justify-center text-xl">
+                                            <i class="fa-solid fa-earth-asia"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold text-slate-900 dark:text-white text-lg">Visa</h4>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400">Entry Permission Document</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Status Badge -->
+                                    {% if documents.get('visa') %}
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 upload-status">
+                                        <i class="fa-solid fa-circle-check"></i> ✔ Uploaded Successfully
+                                    </span>
+                                    {% else %}
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 upload-status">
+                                        <i class="fa-solid fa-circle-minus"></i> No document uploaded
+                                    </span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="space-y-4">
+                                    {% if documents.get('visa') %}
+                                    {% set doc = documents.get('visa') %}
+                                    <div class="bg-white dark:bg-slate-800 rounded-xl p-3 border border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs">
+                                        <div class="flex items-center gap-3 overflow-hidden mr-2">
+                                            {% if doc.ext in ['jpg', 'jpeg', 'png'] %}
+                                            <div class="w-10 h-10 rounded bg-slate-100 dark:bg-slate-700 overflow-hidden flex-shrink-0 cursor-pointer" onclick="openPreviewModal('/view-document/visa', 'image')">
+                                                <img src="/view-document/visa" class="w-full h-full object-cover">
+                                            </div>
+                                            {% else %}
+                                            <div class="w-10 h-10 rounded bg-rose-50 dark:bg-rose-950/30 text-rose-500 flex items-center justify-center text-lg flex-shrink-0 cursor-pointer" onclick="openPreviewModal('/view-document/visa', 'pdf')">
+                                                <i class="fa-solid fa-file-pdf"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div class="truncate">
+                                                <p class="font-bold text-slate-800 dark:text-slate-200 truncate">{{ doc.original_name }}</p>
+                                                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 upload-date">Uploaded: {{ doc.upload_date }}</p>
+                                            </div>
+                                        </div>
+                                        <a href="/view-document/visa" target="_blank" class="text-brand-500 hover:text-brand-600 font-bold whitespace-nowrap"><i class="fa-solid fa-up-right-from-square"></i> View</a>
+                                    </div>
+
+                                    <div class="flex gap-3">
+                                        <form action="/upload-document/visa" method="POST" enctype="multipart/form-data" class="flex-grow m-0">
+                                            <input type="file" name="file" id="replace-visa" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(this, 'visa')">
+                                            <button type="button" onclick="document.getElementById('replace-visa').click()" class="w-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                                                Replace
+                                            </button>
+                                        </form>
+                                        
+                                        <form action="/delete-document/visa" method="POST" class="m-0" onsubmit="return confirmDelete('Visa')">
+                                            <button type="submit" class="bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/30 dark:hover:bg-rose-900/40 dark:text-rose-400 font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </div>
+                                    {% else %}
+                                    <form action="/upload-document/visa" method="POST" enctype="multipart/form-data" class="m-0" id="form-visa">
+                                        <div class="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-4 text-center hover:border-brand-500 dark:hover:border-brand-500 transition cursor-pointer relative" onclick="document.getElementById('file-visa').click()">
+                                            <input type="file" name="file" id="file-visa" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(this, 'visa')">
+                                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 dark:text-slate-500 mb-2"></i>
+                                            <p class="text-xs font-bold text-slate-700 dark:text-slate-300">Click to Upload</p>
+                                            <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">PDF, JPG, JPEG, PNG (Max 5MB)</p>
+                                        </div>
+                                        <div id="progress-visa" class="hidden mt-3">
+                                            <div class="flex justify-between text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                                                <span>Uploading...</span>
+                                                <span id="percent-visa">0%</span>
+                                            </div>
+                                            <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                                <div id="bar-visa" class="bg-brand-600 h-full rounded-full transition-all duration-150" style="width: 0%;"></div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Driving License Card -->
+                            <div class="bg-slate-50 dark:bg-slate-700/30 rounded-2xl border border-slate-100 dark:border-slate-700 p-6 flex flex-col justify-between hover:shadow-md transition-all duration-300">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-12 h-12 rounded-xl bg-brand-100 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 flex items-center justify-center text-xl">
+                                            <i class="fa-solid fa-car-side"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold text-slate-900 dark:text-white text-lg">Driving License</h4>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400">Driver Verification Document</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Status Badge -->
+                                    {% if documents.get('license') %}
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 upload-status">
+                                        <i class="fa-solid fa-circle-check"></i> ✔ Uploaded Successfully
+                                    </span>
+                                    {% else %}
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 upload-status">
+                                        <i class="fa-solid fa-circle-minus"></i> No document uploaded
+                                    </span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="space-y-4">
+                                    {% if documents.get('license') %}
+                                    {% set doc = documents.get('license') %}
+                                    <div class="bg-white dark:bg-slate-800 rounded-xl p-3 border border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs">
+                                        <div class="flex items-center gap-3 overflow-hidden mr-2">
+                                            {% if doc.ext in ['jpg', 'jpeg', 'png'] %}
+                                            <div class="w-10 h-10 rounded bg-slate-100 dark:bg-slate-700 overflow-hidden flex-shrink-0 cursor-pointer" onclick="openPreviewModal('/view-document/license', 'image')">
+                                                <img src="/view-document/license" class="w-full h-full object-cover">
+                                            </div>
+                                            {% else %}
+                                            <div class="w-10 h-10 rounded bg-rose-50 dark:bg-rose-950/30 text-rose-500 flex items-center justify-center text-lg flex-shrink-0 cursor-pointer" onclick="openPreviewModal('/view-document/license', 'pdf')">
+                                                <i class="fa-solid fa-file-pdf"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div class="truncate">
+                                                <p class="font-bold text-slate-800 dark:text-slate-200 truncate">{{ doc.original_name }}</p>
+                                                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 upload-date">Uploaded: {{ doc.upload_date }}</p>
+                                            </div>
+                                        </div>
+                                        <a href="/view-document/license" target="_blank" class="text-brand-500 hover:text-brand-600 font-bold whitespace-nowrap"><i class="fa-solid fa-up-right-from-square"></i> View</a>
+                                    </div>
+
+                                    <div class="flex gap-3">
+                                        <form action="/upload-document/license" method="POST" enctype="multipart/form-data" class="flex-grow m-0">
+                                            <input type="file" name="file" id="replace-license" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(this, 'license')">
+                                            <button type="button" onclick="document.getElementById('replace-license').click()" class="w-full bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                                                Replace
+                                            </button>
+                                        </form>
+                                        
+                                        <form action="/delete-document/license" method="POST" class="m-0" onsubmit="return confirmDelete('Driving License')">
+                                            <button type="submit" class="bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/30 dark:hover:bg-rose-900/40 dark:text-rose-400 font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </div>
+                                    {% else %}
+                                    <form action="/upload-document/license" method="POST" enctype="multipart/form-data" class="m-0" id="form-license">
+                                        <div class="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-4 text-center hover:border-brand-500 dark:hover:border-brand-500 transition cursor-pointer relative" onclick="document.getElementById('file-license').click()">
+                                            <input type="file" name="file" id="file-license" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileUpload(this, 'license')">
+                                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-400 dark:text-slate-500 mb-2"></i>
+                                            <p class="text-xs font-bold text-slate-700 dark:text-slate-300">Click to Upload</p>
+                                            <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">PDF, JPG, JPEG, PNG (Max 5MB)</p>
+                                        </div>
+                                        <div id="progress-license" class="hidden mt-3">
+                                            <div class="flex justify-between text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-1">
+                                                <span>Uploading...</span>
+                                                <span id="percent-license">0%</span>
+                                            </div>
+                                            <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                                <div id="bar-license" class="bg-brand-600 h-full rounded-full transition-all duration-150" style="width: 0%;"></div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Modal -->
+                <div id="preview-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-sm hidden">
+                    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-3xl w-full mx-4 shadow-2xl border border-slate-100 dark:border-slate-700 overflow-hidden">
+                        <div class="flex items-center justify-between p-6 border-b border-slate-100 dark:border-slate-700">
+                            <h3 class="font-bold text-slate-900 dark:text-white text-lg">Document Preview</h3>
+                            <button onclick="closePreviewModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                                <i class="fa-solid fa-xmark text-xl"></i>
+                            </button>
+                        </div>
+                        <div class="p-6 flex items-center justify-center min-h-[300px] max-h-[70vh] overflow-auto">
+                            <img id="preview-img" class="max-w-full max-h-[60vh] object-contain hidden">
+                            <iframe id="preview-pdf" class="w-full h-[60vh] hidden" frameborder="0"></iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. HISTORY TAB -->
+                <div id="tab-history" class="tab-content space-y-8 hidden">
+                    <div
+                        class="bg-white dark:bg-slate-800 rounded-3xl p-8 shadow-lg border border-slate-100 dark:border-slate-700">
+                        <div class="flex items-center justify-between mb-8">
+                            <h2 class="text-2xl font-bold text-slate-900 dark:text-white font-serif">Your Travel History
+                            </h2>
+                            <span class="bg-brand-100 text-brand-700 text-xs font-bold px-3 py-1 rounded-full">{{
+                                trips|length }} Trips</span>
+                        </div>
+
+                        <div class="space-y-4">
+                            {% for trip in trips %}
+                            <div onclick="window.location.href='/trip-plan/{{ trip.id }}'"
+                                class="flex items-center p-4 border border-slate-100 dark:border-slate-700 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors group cursor-pointer">
+                                <div
+                                    class="w-20 h-20 rounded-xl bg-slate-200 dark:bg-slate-600 overflow-hidden flex-shrink-0 mr-6 relative shadow-md">
+                                    <img src="{{ trip.image_url }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                </div>
+                                <div class="flex-grow">
+                                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                                        <h4 class="font-bold text-lg text-slate-900 dark:text-white group-hover:text-brand-600 transition-colors">
+                                            {{ trip.destination_name if trip.destination_name else 'Planned Trip' }}
+                                        </h4>
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider {% if trip.completed %}bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+                                            {{ trip.status }}
+                                        </span>
+                                    </div>
+                                    <div
+                                        class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                        <span class="flex items-center"><i class="fa-regular fa-calendar mr-1.5 text-indigo-500"></i> {{ trip.date_created.strftime('%b %d, %Y') }}</span>
+                                        <span class="flex items-center"><i class="fa-solid fa-face-smile mr-1.5 text-amber-500"></i> {{ trip.mood }}</span>
+                                        <span class="flex items-center"><i class="fa-solid fa-wallet mr-1.5 text-emerald-500"></i> ₹{{ "{:,}".format((trip.budget_pref or 0)|int) if trip.budget_pref is not none else 'N/A' }}</span>
+                                        <span class="flex items-center"><i class="fa-solid fa-clock mr-1.5 text-indigo-400"></i> {{ trip.duration }} Days</span>
+                                    </div>
+                                </div>
+                                <button
+                                    class="w-10 h-10 rounded-full bg-white dark:bg-slate-600 border border-slate-200 dark:border-slate-500 flex items-center justify-center text-slate-400 dark:text-slate-300 group-hover:bg-indigo-600 group-hover:border-indigo-600 group-hover:text-white transition-all shadow-sm flex-shrink-0">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-16">
+                                <div
+                                    class="w-20 h-20 bg-slate-50 dark:bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-300 dark:text-slate-500">
+                                    <i class="fa-solid fa-map-location-dot text-4xl"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">No trips yet</h3>
+                                <p class="text-slate-500 dark:text-slate-400 mb-6">Start your first adventure today!</p>
+                                <a href="/new-trip"
+                                    class="inline-flex items-center justify-center px-6 py-3 gradient-btn text-white font-bold rounded-xl shadow-lg hover:shadow-brand-500/30 transition-transform transform hover:-translate-y-1">
+                                    Plan a New Trip
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MOOD HISTORY WIDGET (Always visible at bottom or moved to sidebar?) -->
+                <!-- Let's keep it clean and maybe move it to Profile tab bottom later. For now, separate component effectively. -->
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tab Switching Logic
+    function switchTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(el => {
+            el.classList.add('hidden');
+            el.classList.remove('animate-fade-in-up');
+        });
+
+        // Reset Nav Buttons
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.classList.remove('bg-brand-50', 'text-brand-600', 'dark:bg-brand-900/20', 'dark:text-brand-400', 'shadow-sm');
+            btn.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-50', 'dark:hover:bg-slate-700');
+        });
+
+        // Activate Content
+        const activeTab = document.getElementById('tab-' + tabName);
+        activeTab.classList.remove('hidden');
+        void activeTab.offsetWidth; // trigger reflow
+        activeTab.classList.add('animate-fade-in-up');
+
+        // Activate Button
+        const activeBtn = document.getElementById('nav-' + tabName);
+        activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-50', 'dark:hover:bg-slate-700');
+        activeBtn.classList.add('bg-brand-50', 'text-brand-600', 'dark:bg-brand-900/20', 'dark:text-brand-400', 'shadow-sm');
+    }
+
+    // Theme Switching Logic
+    function setTheme(mode) {
+        if (mode === 'dark') {
+            document.documentElement.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+        }
+    }
+
+    // Travel Documents Actions
+    function confirmDelete(docName) {
+        return confirm(`Are you sure you want to remove your ${docName}?`);
+    }
+
+    function openPreviewModal(url, type) {
+        const modal = document.getElementById('preview-modal');
+        const img = document.getElementById('preview-img');
+        const pdf = document.getElementById('preview-pdf');
+        
+        img.classList.add('hidden');
+        pdf.classList.add('hidden');
+        
+        if (type === 'image') {
+            img.src = url;
+            img.classList.remove('hidden');
+        } else if (type === 'pdf') {
+            pdf.src = url;
+            pdf.classList.remove('hidden');
+        }
+        
+        modal.classList.remove('hidden');
+    }
+
+    function closePreviewModal() {
+        document.getElementById('preview-modal').classList.add('hidden');
+        document.getElementById('preview-img').src = '';
+        document.getElementById('preview-pdf').src = '';
+    }
+
+    function handleFileUpload(input, type) {
+        if (!input.files || input.files.length === 0) return;
+        
+        const file = input.files[0];
+        
+        // 5MB Limit
+        if (file.size > 5 * 1024 * 1024) {
+            alert("File size exceeds 5MB limit.");
+            input.value = "";
+            return;
+        }
+        
+        const progressBlock = document.getElementById(`progress-${type}`);
+        const percentSpan = document.getElementById(`percent-${type}`);
+        const barDiv = document.getElementById(`bar-${type}`);
+        
+        progressBlock.classList.remove('hidden');
+        
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `/upload-document/${type}`, true);
+        
+        xhr.upload.onprogress = function(e) {
+            if (e.lengthComputable) {
+                const percent = Math.round((e.loaded / e.total) * 100);
+                percentSpan.innerText = `${percent}%`;
+                barDiv.style.width = `${percent}%`;
+            }
+        };
+        
+        xhr.onload = function() {
+            if (xhr.status === 200 || xhr.status === 302) {
+                window.location.href = `/profile?active_tab=documents`;
+            } else {
+                alert("Upload failed. Please try again.");
+                progressBlock.classList.add('hidden');
+            }
+        };
+        
+        xhr.onerror = function() {
+            alert("Upload error.");
+            progressBlock.classList.add('hidden');
+        };
+        
+        xhr.send(formData);
+    }
+
+    // Initialize Page
+    document.addEventListener('DOMContentLoaded', () => {
+        // Check saved theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            setTheme('dark');
+            document.getElementById('theme-dark-input').checked = true;
+        } else {
+            setTheme('light');
+            document.getElementById('theme-light-input').checked = true;
+        }
+
+        // Initialize active tab
+        const activeTab = "{{ active_tab|default('profile') }}";
+        switchTab(activeTab);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-slate-50 dark:bg-slate-900 min-h-screen pb-32 transition-colors duration-300">
+    <div class="container mx-auto px-4 md:px-6 py-12 max-w-4xl">
+        
+        <!-- Header -->
+        <div class="mb-8">
+            {% if trip_id %}
+            <a href="/trip-plan/{{ trip_id }}" class="inline-flex items-center text-indigo-600 dark:text-indigo-400 font-semibold text-sm hover:underline mb-3">
+                <i class="fa-solid fa-arrow-left mr-2"></i> Back to Itinerary
+            </a>
+            {% else %}
+            <a href="javascript:history.back()" class="inline-flex items-center text-indigo-600 dark:text-indigo-400 font-semibold text-sm hover:underline mb-3">
+                <i class="fa-solid fa-arrow-left mr-2"></i> Back to Itinerary
+            </a>
+            {% endif %}
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 dark:text-white font-serif flex items-center">
+                <i class="fa-solid fa-plane-departure text-indigo-500 mr-3 text-3xl"></i> Book Your Flight
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Configure your flight preferences and search matching routes.</p>
+        </div>
+
+        <!-- Search Form Card -->
+        <div class="bg-white dark:bg-slate-850 rounded-3xl p-8 border border-slate-200/50 dark:border-slate-800 shadow-lg mb-8">
+            <form id="flight-search-form" onsubmit="searchFlights(event)" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Departure -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Departure City</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-plane-departure"></i>
+                            </span>
+                            <input type="text" id="departure" required placeholder="e.g. New Delhi (DEL)" value="New Delhi (DEL)"
+                                   class="pl-10 w-full rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 py-3 px-4 focus:ring-2 focus:ring-indigo-500 text-sm dark:text-white transition">
+                        </div>
+                    </div>
+
+                    <!-- Destination -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Destination City</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-plane-arrival"></i>
+                            </span>
+                            <input type="text" id="destination" required placeholder="e.g. Jaipur (JAI)" value="{{ destination }}"
+                                   class="pl-10 w-full rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 py-3 px-4 focus:ring-2 focus:ring-indigo-500 text-sm dark:text-white transition">
+                        </div>
+                    </div>
+
+                    <!-- Travel Date -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Travel Date</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-calendar"></i>
+                            </span>
+                            <input type="date" id="travel_date" required value="2026-08-15"
+                                   class="pl-10 w-full rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 py-3 px-4 focus:ring-2 focus:ring-indigo-500 text-sm dark:text-white transition">
+                        </div>
+                    </div>
+
+                    <!-- Passengers -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Number of Passengers</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-users"></i>
+                            </span>
+                            <select id="passengers" class="pl-10 w-full rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 py-3 px-4 focus:ring-2 focus:ring-indigo-500 text-sm dark:text-white transition">
+                                <option value="1">1 Passenger</option>
+                                <option value="2" selected>2 Passengers</option>
+                                <option value="3">3 Passengers</option>
+                                <option value="4">4 Passengers</option>
+                                <option value="5">5+ Passengers</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Class Selection -->
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Class Selection</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-crown"></i>
+                            </span>
+                            <select id="flight_class" class="pl-10 w-full rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 py-3 px-4 focus:ring-2 focus:ring-indigo-500 text-sm dark:text-white transition">
+                                <option value="Economy" selected>Economy Class</option>
+                                <option value="Premium Economy">Premium Economy</option>
+                                <option value="Business">Business Class</option>
+                                <option value="First">First Class</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end">
+                    <button type="submit" class="w-full sm:w-auto px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm rounded-xl shadow-lg transition">
+                        Search Flights <i class="fa-solid fa-magnifying-glass ml-2"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Loading State -->
+        <div id="booking-loading" class="hidden py-12 text-center">
+            <div class="inline-block w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+            <p class="text-slate-500 dark:text-slate-400 font-medium">Analyzing flight details and pricing options...</p>
+        </div>
+
+        <!-- Results Listing -->
+        <div id="booking-results" class="hidden space-y-4">
+            <h3 class="text-xl font-bold text-slate-800 dark:text-white mb-4">Available Flights</h3>
+            
+            <div class="space-y-4" id="flight-cards-container">
+                <!-- Injected via JavaScript -->
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-850 rounded-3xl p-8 max-w-md w-full shadow-2xl text-center border border-slate-100 dark:border-slate-800">
+        <div class="w-16 h-16 bg-emerald-100 dark:bg-emerald-950/30 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i class="fa-solid fa-ticket text-3xl"></i>
+        </div>
+        <h4 class="text-2xl font-bold text-slate-800 dark:text-white mb-2">Flight Booked!</h4>
+        <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">Your flight booking has been confirmed. The electronic ticket and boarding details have been sent to your registered email address.</p>
+        <button onclick="closeModal()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition shadow-md">
+            Done
+        </button>
+    </div>
+</div>
+
+<script>
+    function searchFlights(event) {
+        event.preventDefault();
+        
+        const loading = document.getElementById('booking-loading');
+        const results = document.getElementById('booking-results');
+        const form = document.getElementById('flight-search-form');
+        
+        loading.classList.remove('hidden');
+        results.classList.add('hidden');
+        
+        setTimeout(() => {
+            loading.classList.add('hidden');
+            results.classList.remove('hidden');
+            
+            const origin = document.getElementById('departure').value;
+            const dest = document.getElementById('destination').value;
+            const passCount = document.getElementById('passengers').value;
+            const cls = document.getElementById('flight_class').value;
+            
+            const container = document.getElementById('flight-cards-container');
+            container.innerHTML = `
+                <!-- Flight Card 1 -->
+                <div class="bg-white dark:bg-slate-850 border border-slate-200/50 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div class="flex items-center gap-4 w-full md:w-auto">
+                        <div class="w-12 h-12 bg-indigo-50 dark:bg-indigo-950/20 text-indigo-500 rounded-full flex items-center justify-center text-xl flex-shrink-0">
+                            <i class="fa-solid fa-plane"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-extrabold text-slate-800 dark:text-white">IndiGo - 6E 521</h4>
+                            <p class="text-xs text-slate-400">Direct Flight • ${cls}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between gap-6 w-full md:w-auto text-center">
+                        <div>
+                            <p class="font-bold text-slate-800 dark:text-white">08:00 AM</p>
+                            <p class="text-xs text-slate-400">${origin.split(' ')[0]}</p>
+                        </div>
+                        <div class="text-slate-300 dark:text-slate-700 flex flex-col items-center">
+                            <span class="text-xs text-slate-400">2h 15m</span>
+                            <div class="w-24 border-t-2 border-dashed my-1 relative">
+                                <i class="fa-solid fa-circle text-[6px] absolute -top-1 left-0 text-slate-300"></i>
+                                <i class="fa-solid fa-circle text-[6px] absolute -top-1 right-0 text-slate-300"></i>
+                            </div>
+                            <span class="text-[10px] text-emerald-500 font-bold uppercase tracking-wider">Non-stop</span>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 dark:text-white">10:15 AM</p>
+                            <p class="text-xs text-slate-400">${dest.split(' ')[0]}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between md:justify-end gap-6 w-full md:w-auto border-t md:border-t-0 pt-4 md:pt-0">
+                        <div class="text-left md:text-right">
+                            <p class="text-xs text-slate-400">Total Price (${passCount} Pax)</p>
+                            <p class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400">₹${(passCount * 4500).toLocaleString()}</p>
+                        </div>
+                        <button onclick="confirmBooking()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition shadow-md">
+                            Book Seat
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Flight Card 2 -->
+                <div class="bg-white dark:bg-slate-850 border border-slate-200/50 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div class="flex items-center gap-4 w-full md:w-auto">
+                        <div class="w-12 h-12 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-full flex items-center justify-center text-xl flex-shrink-0">
+                            <i class="fa-solid fa-plane"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-extrabold text-slate-800 dark:text-white">Air India - AI 403</h4>
+                            <p class="text-xs text-slate-400">Direct Flight • ${cls}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between gap-6 w-full md:w-auto text-center">
+                        <div>
+                            <p class="font-bold text-slate-800 dark:text-white">01:30 PM</p>
+                            <p class="text-xs text-slate-400">${origin.split(' ')[0]}</p>
+                        </div>
+                        <div class="text-slate-300 dark:text-slate-700 flex flex-col items-center">
+                            <span class="text-xs text-slate-400">2h 30m</span>
+                            <div class="w-24 border-t-2 border-dashed my-1 relative">
+                                <i class="fa-solid fa-circle text-[6px] absolute -top-1 left-0 text-slate-300"></i>
+                                <i class="fa-solid fa-circle text-[6px] absolute -top-1 right-0 text-slate-300"></i>
+                            </div>
+                            <span class="text-[10px] text-emerald-500 font-bold uppercase tracking-wider">Non-stop</span>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 dark:text-white">04:00 PM</p>
+                            <p class="text-xs text-slate-400">${dest.split(' ')[0]}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between md:justify-end gap-6 w-full md:w-auto border-t md:border-t-0 pt-4 md:pt-0">
+                        <div class="text-left md:text-right">
+                            <p class="text-xs text-slate-400">Total Price (${passCount} Pax)</p>
+                            <p class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400">₹${(passCount * 5200).toLocaleString()}</p>
+                        </div>
+                        <button onclick="confirmBooking()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition shadow-md">
+                            Book Seat
+                        </button>
+                    </div>
+                </div>
+            `;
+            results.scrollIntoView({ behavior: 'smooth' });
+        }, 1200);
+    }
+    
+    function confirmBooking() {
+        document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+    
+    function closeModal() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+    }
+</script>
+{% endblock %}

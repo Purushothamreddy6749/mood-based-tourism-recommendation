@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto py-12 px-4 transition-colors duration-300">
+    <div class="mb-8">
+        <a href="javascript:history.back()"
+            class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-medium transition-colors">
+            <i class="fa-solid fa-arrow-left mr-2"></i> Back
+        </a>
+    </div>
+
+    <div
+        class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-8 transition-colors border border-gray-100 dark:border-slate-700">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 transition-colors">Trip Details</h2>
+        <p class="text-gray-500 dark:text-gray-400 mb-8 transition-colors">Help us narrow down the best options for you.
+        </p>
+
+        <form action="/new-trip/details" method="POST" class="space-y-8">
+
+            <!-- Travel Scope -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 transition-colors">Where do you want
+                    to go?</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {% for scope in ['Local', 'State', 'International'] %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="scope" value="{{ scope }}" class="peer sr-only" required
+                            onchange="handleScopeChange(this.value)">
+                        <div
+                            class="text-center py-3 px-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition-colors border-gray-200 dark:border-slate-600 text-gray-700 dark:text-gray-300">
+                            {{ scope }}
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+
+
+
+            <!-- Current Location (Removed for Local/State as per request, kept hidden structure just in case) -->
+            <div id="location-selection" class="hidden animate-fade-in">
+                <!-- Hidden by default now -->
+            </div>
+
+            <!-- Companion -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 transition-colors">Who is tagging
+                    along?</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {% for comp in ['Solo', 'Couple', 'Family', 'Friends'] %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="companion" value="{{ comp }}" class="peer sr-only" required>
+                        <div
+                            class="text-center py-3 px-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 peer-checked:bg-indigo-600 peer-checked:text-white transition-colors border-gray-200 dark:border-slate-600 text-gray-700 dark:text-gray-300">
+                            {{ comp }}
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+
+            <!-- Duration -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4 transition-colors">How many days?
+                </h3>
+                <div class="relative rounded-md shadow-sm max-w-xs">
+                    <input type="number" name="duration" id="duration"
+                        class="focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 dark:border-slate-600 rounded-md py-3 bg-white dark:bg-slate-700 text-gray-900 dark:text-white transition-colors"
+                        placeholder="e.g. 3" required min="1" max="30">
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                        <span class="text-gray-500 dark:text-gray-400 sm:text-sm">Days</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2 transition-colors">Budget per Person
+                    (approx.)</h3>
+                <div class="relative rounded-md shadow-sm max-w-xs">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <span class="text-gray-500 dark:text-gray-400 sm:text-sm">₹</span>
+                    </div>
+                    <input type="number" name="budget" id="budget"
+                        class="focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-7 pr-12 sm:text-sm border-gray-300 dark:border-slate-600 rounded-md py-3 bg-white dark:bg-slate-700 text-gray-900 dark:text-white transition-colors"
+                        placeholder="5000" required min="0">
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                        <span class="text-gray-500 dark:text-gray-400 sm:text-sm">INR</span>
+                    </div>
+                    <div id="ai-budget-box"
+                        class="mt-3 hidden bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 p-3 rounded-lg flex items-center shadow-sm animate-pulse transition-colors">
+                        <div
+                            class="flex-shrink-0 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-800 p-2 rounded-full">
+                            <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                        </div>
+                        <div class="ml-3 flex-1">
+                            <h4 class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wide">
+                                AI Recommended Budget
+                            </h4>
+                            <p class="text-sm font-semibold text-gray-900 dark:text-white" id="ai-budget-text">Select
+                                scope...</p>
+                        </div>
+                        <button type="button" onclick="applyBudget()"
+                            class="ml-3 text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-md hover:bg-indigo-700 transition border border-transparent font-medium shadow-sm">
+                            Use This
+                        </button>
+                    </div>
+                </div>
+
+                <script>
+                    const aiBox = document.getElementById('ai-budget-box');
+                    const aiText = document.getElementById('ai-budget-text');
+                    const locationDiv = document.getElementById('location-selection');
+
+
+                    const estimates = {
+                        'Local': { text: '₹1,500 (Day Trip)', val: 1500 },
+                        'State': { text: '₹8,000 (Weekend)', val: 8000 },
+                        'International': { text: '₹90,000 (Starter)', val: 90000 }
+                    };
+
+                    function handleScopeChange(value) {
+                        // AI Budget logic
+                        if (estimates[value]) {
+                            aiBox.classList.remove('hidden');
+                            aiText.textContent = estimates[value].text;
+                            aiBox.dataset.value = estimates[value].val;
+                        }
+
+                        // Visibility Logic
+                        // Reset all
+                        locationDiv.classList.add('hidden');
+                        // Local/State now shows nothing extra (just generic recommendation)
+                    }
+
+                    function applyBudget() {
+                        const box = document.getElementById('ai-budget-box');
+                        if (box && box.dataset.value) {
+                            document.getElementById('budget').value = box.dataset.value;
+                        }
+                    }
+                </script>
+
+                <div class="pt-6 border-t border-gray-200 dark:border-slate-700 flex justify-end transition-colors">
+                    <button type="submit"
+                        class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition shadow">
+                        Next Step <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

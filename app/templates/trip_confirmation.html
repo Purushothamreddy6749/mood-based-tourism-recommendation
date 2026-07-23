@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-slate-50 dark:bg-slate-900 min-h-screen pb-32 transition-colors duration-300">
+    <div class="container mx-auto px-4 md:px-6 py-12 max-w-4xl">
+        
+        <!-- Success Card Header -->
+        <div class="bg-white dark:bg-slate-850 rounded-3xl p-8 shadow-xl text-center border border-slate-200/50 dark:border-slate-800 relative overflow-hidden mb-8">
+            <div class="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-6 text-emerald-500">
+                <i class="fa-solid fa-circle-check text-5xl"></i>
+            </div>
+            
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-800 dark:text-white font-serif mb-2">
+                Trip Confirmed!
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-6">
+                Your personalized travel plan for <span class="font-semibold text-slate-800 dark:text-white">{{ plan.destination }}</span> has been finalized.
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="/generate-pdf/{{ trip.id }}" 
+                   class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition shadow-md flex items-center">
+                    <i class="fa-solid fa-file-pdf mr-2"></i> Save PDF Itinerary
+                </a>
+                <a href="/past-trips" 
+                   class="px-6 py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold rounded-xl transition">
+                    <i class="fa-solid fa-list-ul mr-2"></i> View Saved Trips
+                </a>
+            </div>
+        </div>
+
+        <!-- Trip Summary Info Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            <!-- Left Side: Trip Details -->
+            <div class="bg-white dark:bg-slate-850 rounded-3xl p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm space-y-6">
+                <h3 class="text-xl font-bold text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center">
+                    <i class="fa-solid fa-route text-indigo-500 mr-2"></i> Route Details
+                </h3>
+                
+                <div class="space-y-4 text-sm text-slate-600 dark:text-slate-350">
+                    <div class="flex justify-between">
+                        <span class="font-medium text-slate-500 dark:text-slate-400">Destination:</span>
+                        <span class="font-semibold text-slate-800 dark:text-white">{{ plan.destination }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-medium text-slate-500 dark:text-slate-400">Duration:</span>
+                        <span class="font-semibold text-slate-800 dark:text-white">{{ plan.duration_days }} Days</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-medium text-slate-500 dark:text-slate-400">Vibe/Mood:</span>
+                        <span class="font-semibold text-slate-800 dark:text-white">{{ plan.mood_badge }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-medium text-slate-500 dark:text-slate-400">Companion:</span>
+                        <span class="font-semibold text-slate-800 dark:text-white">{{ plan.companion }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-medium text-slate-500 dark:text-slate-400">Transit Mode:</span>
+                        <span class="font-semibold text-slate-800 dark:text-white">{{ plan.transportation }}</span>
+                    </div>
+                </div>
+
+                {% if plan.weather_info %}
+                <div class="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
+                    <h4 class="font-semibold text-slate-800 dark:text-white text-sm mb-2 flex items-center">
+                        <i class="fa-solid fa-cloud-sun text-indigo-500 mr-2"></i> Weather Vibe
+                    </h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        {{ plan.weather_info.temperature }} - {{ plan.weather_info.condition }}. {{ plan.weather_info.advice }}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Side: Budget Summary -->
+            <div class="bg-white dark:bg-slate-850 rounded-3xl p-8 border border-slate-200/50 dark:border-slate-800 shadow-sm space-y-6">
+                <h3 class="text-xl font-bold text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center">
+                    <i class="fa-solid fa-wallet text-emerald-500 mr-2"></i> Budget Summary
+                </h3>
+                
+                {% if plan.budget_breakdown %}
+                <div class="space-y-3 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500 dark:text-slate-400">Transport:</span>
+                        <span class="font-bold text-slate-800 dark:text-white">₹{{ plan.budget_breakdown.transport }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500 dark:text-slate-400">Food & Dining:</span>
+                        <span class="font-bold text-slate-800 dark:text-white">₹{{ plan.budget_breakdown.food }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500 dark:text-slate-400">Entry Fees:</span>
+                        <span class="font-bold text-slate-800 dark:text-white">₹{{ plan.budget_breakdown.entry_fees }}</span>
+                    </div>
+                    {% if plan.show_booking %}
+                    <div class="flex justify-between">
+                        <span class="text-slate-500 dark:text-slate-400">Hotel/Lodge:</span>
+                        <span class="font-bold text-slate-800 dark:text-white">₹{{ plan.budget_breakdown.hotel }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="flex justify-between">
+                        <span class="text-slate-500 dark:text-slate-400">Other/Misc:</span>
+                        <span class="font-bold text-slate-800 dark:text-white">₹{{ plan.budget_breakdown.other }}</span>
+                    </div>
+                    <div class="flex justify-between pt-3 border-t border-slate-100 dark:border-slate-800 font-extrabold text-base text-slate-800 dark:text-white">
+                        <span>Total Est. Budget:</span>
+                        <span class="text-indigo-600 dark:text-indigo-400">₹{{ plan.budget_breakdown.total }}</span>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-slate-500 text-sm">Total budget allocated: ₹{{ trip.budget_pref }}</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}

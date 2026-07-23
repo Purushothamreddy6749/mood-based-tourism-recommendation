@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-12 px-4 transition-colors duration-300">
+    <div class="text-center mb-10">
+        <h2 class="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl transition-colors">
+            How are you feeling today?
+        </h2>
+        <p class="mt-4 text-lg text-gray-500 dark:text-gray-400 transition-colors">
+            Select your current mood or let our AI analyze your feelings.
+        </p>
+    </div>
+
+    <!-- AI Mood Analyzer -->
+    <div
+        class="max-w-2xl mx-auto mb-12 bg-white/50 dark:bg-slate-800/50 backdrop-blur-md p-8 rounded-2xl border border-white dark:border-slate-700 shadow-xl relative overflow-hidden transition-colors">
+        <div
+            class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-full opacity-20 filter blur-xl">
+        </div>
+
+        <label class="block text-lg font-bold text-gray-800 dark:text-gray-200 mb-4 transition-colors">
+            <i class="fa-solid fa-wand-magic-sparkles mr-2 text-indigo-500"></i> Describe how you feel (our AI will
+            decide for you):
+        </label>
+        <form action="/new-trip" method="POST" class="flex flex-col sm:flex-row gap-3">
+            <input type="text" name="mood_text" placeholder="e.g., 'I've had a stressful week and need to escape...'"
+                class="flex-1 p-4 rounded-xl border-gray-200 dark:border-slate-600 shadow-inner bg-white/80 dark:bg-slate-700/80 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-colors">
+            <button type="submit"
+                class="gradient-btn text-white px-8 py-4 rounded-xl font-bold shadow-lg flex items-center justify-center">
+                Analyze <i class="fa-solid fa-microchip ml-2"></i>
+            </button>
+        </form>
+    </div>
+
+    <div class="relative flex py-5 items-center mb-10">
+        <div class="flex-grow border-t border-gray-300 dark:border-slate-600 transition-colors"></div>
+        <span
+            class="flex-shrink-0 mx-4 text-gray-400 dark:text-gray-500 font-medium uppercase text-sm tracking-wide transition-colors">OR
+            Select
+            Manually</span>
+        <div class="flex-grow border-t border-gray-300 dark:border-slate-600 transition-colors"></div>
+    </div>
+
+    <form action="/new-trip" method="POST">
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+            {% for mood in moods %}
+            <label class="cursor-pointer group relative">
+                <input type="radio" name="mood" value="{{ mood.name }}" class="peer sr-only" required>
+                <div
+                    class="flex flex-col items-center justify-center p-6 bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm border-2 border-transparent rounded-2xl shadow-sm hover:shadow-xl transition-all peer-checked:border-indigo-500 peer-checked:bg-white dark:peer-checked:bg-slate-800 peer-checked:shadow-indigo-100 dark:peer-checked:shadow-indigo-900/30 group-hover:-translate-y-1 duration-300">
+                    <div
+                        class="h-16 w-16 mb-4 rounded-2xl {{ mood.color }} text-white flex items-center justify-center text-3xl shadow-lg transform group-hover:rotate-12 transition-transform">
+                        <i class="fa-solid {{ mood.icon }}"></i>
+                    </div>
+                    <span
+                        class="text-lg font-bold text-gray-700 dark:text-gray-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{{
+                        mood.name }}</span>
+                </div>
+                <div
+                    class="absolute top-4 right-4 text-indigo-500 opacity-0 peer-checked:opacity-100 transition-opacity bg-white dark:bg-slate-900 rounded-full shadow-lg p-1">
+                    <i class="fa-solid fa-circle-check text-2xl"></i>
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+
+        <div class="mt-12 flex justify-center">
+            <button type="submit"
+                class="gradient-btn px-12 py-4 text-white text-lg font-bold rounded-full shadow-xl hover:shadow-2xl transition transform hover:scale-105 flex items-center">
+                Next: Customize Experience <i class="fa-solid fa-arrow-right-long ml-3"></i>
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

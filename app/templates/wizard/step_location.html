@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto py-16 px-4 text-center transition-colors duration-300">
+    <div
+        class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-10 border border-gray-200 dark:border-slate-700 transition-colors">
+        <div class="mb-6">
+            <div
+                class="h-24 w-24 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                <i class="fa-solid fa-location-dot text-4xl"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-900 dark:text-white transition-colors">
+                {% if destination %}
+                Navigating to {{ destination }}
+                {% else %}
+                Locating You...
+                {% endif %}
+            </h2>
+            <p class="mt-4 text-lg text-gray-500 dark:text-gray-400 transition-colors">
+                We need your location to calculate the best route.
+            </p>
+        </div>
+
+        <div id="status-message" class="text-gray-600 dark:text-gray-300 mb-6 font-medium transition-colors">
+            Waiting for permission...
+        </div>
+
+        <!-- Hidden form to submit location -->
+        <form id="location-form" action="/new-trip/location" method="POST" class="hidden">
+            <input type="hidden" name="latitude" id="lat">
+            <input type="hidden" name="longitude" id="lng">
+            <input type="hidden" name="destination" value="{{ destination }}">
+        </form>
+
+        <button onclick="getLocation()"
+            class="px-6 py-3 border border-indigo-600 text-indigo-600 dark:text-indigo-400 dark:border-indigo-400 font-semibold rounded-lg hover:bg-indigo-50 dark:hover:bg-slate-700 transition-colors">
+            Retry Location Access
+        </button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        getLocation();
+    });
+
+    function getLocation() {
+        const status = document.getElementById('status-message');
+        if (navigator.geolocation) {
+            status.textContent = "Fetching GPS coordinates...";
+            navigator.geolocation.getCurrentPosition(showPosition, showError);
+        } else {
+            status.textContent = "Geolocation is not supported by this browser.";
+        }
+    }
+
+    function showPosition(position) {
+        document.getElementById('lat').value = position.coords.latitude;
+        document.getElementById('lng').value = position.coords.longitude;
+        document.getElementById('status-message').innerHTML = '<i class="fa-solid fa-check text-green-500"></i> Location Found! Redirecting...';
+
+        // Submit immediately
+        setTimeout(() => {
+            document.getElementById('location-form').submit();
+        }, 1000);
+    }
+
+    function showError(error) {
+        const status = document.getElementById('status-message');
+        switch (error.code) {
+            case error.PERMISSION_DENIED:
+                status.innerHTML = '<span class="text-red-500">User denied the request for Geolocation.</span><br>Please enable location access and try again.';
+                break;
+            case error.POSITION_UNAVAILABLE:
+                status.textContent = "Location information is unavailable.";
+                break;
+            case error.TIMEOUT:
+                status.textContent = "The request to get user location timed out.";
+                break;
+            case error.UNKNOWN_ERROR:
+                status.textContent = "An unknown error occurred.";
+                break;
+        }
+    }
+</script>
+{% endblock %}

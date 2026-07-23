@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodTravel AI | Discover Your Perfect Journey</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Performance Preconnect & Preload Optimization -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://images.unsplash.com">
+    <link rel="dns-prefetch" href="https://images.unsplash.com">
+    <link rel="dns-prefetch" href="https://upload.wikimedia.org">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <script>
+        // Check for saved theme preference or system preference immediately to avoid FOUC
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        accent: {
+                            light: '#fdba74',
+                            DEFAULT: '#f97316',
+                            dark: '#c2410c',
+                        }
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Realistic NASA Earth Axial Rotation */
+        @keyframes earthAxialRotate {
+            0% {
+                background-position-x: 0px;
+            }
+            100% {
+                background-position-x: 600px;
+            }
+        }
+        .animate-earth-axial {
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Land_ocean_ice_2048.jpg/1024px-Land_ocean_ice_2048.jpg');
+            background-size: 600px 100%;
+            background-repeat: repeat-x;
+            animation: earthAxialRotate 18s linear infinite;
+        }
+
+        @keyframes earthAtmosphereGlow {
+            0%, 100% {
+                box-shadow: 0 0 25px rgba(59, 130, 246, 0.4), inset -10px -10px 20px rgba(0, 0, 0, 0.6);
+            }
+            50% {
+                box-shadow: 0 0 45px rgba(99, 102, 241, 0.65), inset -10px -10px 20px rgba(0, 0, 0, 0.6);
+            }
+        }
+        .glow-earth {
+            animation: earthAtmosphereGlow 3s ease-in-out infinite;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .dark .glass-nav {
+            background: rgba(15, 23, 42, 0.85);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-btn {
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .gradient-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+            z-index: -1;
+            transition: opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        .gradient-btn:hover::before {
+            opacity: 1;
+        }
+
+        .gradient-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.2);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 5px;
+            border: 2px solid #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 antialiased flex flex-col min-h-screen selection:bg-brand-500 selection:text-white">
+
+    <!-- Decorative Background -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div
+            class="absolute top-[-10%] left-[-10%] w-[40rem] h-[40rem] bg-indigo-200/30 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob">
+        </div>
+        <div
+            class="absolute top-[-10%] right-[-10%] w-[35rem] h-[35rem] bg-purple-200/30 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000">
+        </div>
+        <div
+            class="absolute bottom-[-20%] left-[20%] w-[45rem] h-[45rem] bg-pink-200/30 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-4000">
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="glass-nav sticky top-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="/" class="group flex items-center gap-2">
+                <div
+                    class="relative w-10 h-10 flex items-center justify-center bg-gradient-to-br from-brand-600 to-purple-600 rounded-xl text-white shadow-lg group-hover:shadow-brand-500/30 transition-shadow">
+                    <i class="fa-solid fa-plane-departure text-lg"></i>
+                </div>
+                <span
+                    class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors font-serif">MoodTravel</span>
+            </a>
+
+            <div class="hidden md:flex space-x-8 items-center">
+                <a href="/"
+                    class="text-slate-600 dark:text-slate-300 font-medium hover:text-brand-600 dark:hover:text-brand-400 transition relative group py-2">
+                    Home
+                    <span
+                        class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-600 dark:bg-brand-400 transition-all group-hover:w-full"></span>
+                </a>
+                <a href="/new-trip"
+                    class="text-slate-600 dark:text-slate-300 font-medium hover:text-brand-600 dark:hover:text-brand-400 transition relative group py-2">
+                    New Trip
+                    <span
+                        class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-600 dark:bg-brand-400 transition-all group-hover:w-full"></span>
+                </a>
+                <a href="/past-trips"
+                    class="text-slate-600 dark:text-slate-300 font-medium hover:text-brand-600 dark:hover:text-brand-400 transition relative group py-2">
+                    Your Journeys
+                    <span
+                        class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-600 dark:bg-brand-400 transition-all group-hover:w-full"></span>
+                </a>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                {% if current_user.is_authenticated %}
+                <div class="relative group">
+                    <button
+                        class="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white/80 dark:bg-slate-800/80 px-4 py-2 rounded-full shadow-sm border border-slate-200 dark:border-slate-700 hover:border-brand-200 dark:hover:border-brand-500 transition">
+                        <div
+                            class="w-6 h-6 rounded-full bg-brand-100 dark:bg-brand-900 flex items-center justify-center text-brand-600 dark:text-brand-300">
+                            <i class="fa-regular fa-user text-xs"></i>
+                        </div>
+                        <span>{{ current_user.name }}</span>
+                        <i
+                            class="fa-solid fa-chevron-down text-xs text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-transform group-hover:rotate-180"></i>
+                    </button>
+                    <!-- Dropdown -->
+                    <div
+                        class="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right scale-95 group-hover:scale-100 z-50">
+                        <a href="/profile"
+                            class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 first:rounded-t-xl hover:text-brand-600 dark:hover:text-brand-400"><i
+                                class="fa-solid fa-id-card mr-2 w-4"></i> Profile</a>
+                        <a href="/settings"
+                            class="block px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-brand-600 dark:hover:text-brand-400"><i
+                                class="fa-solid fa-gear mr-2 w-4"></i> Settings</a>
+                        <div class="h-px bg-slate-100 dark:bg-slate-700 my-1"></div>
+                        <a href="/logout"
+                            class="block px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 last:rounded-b-xl"><i
+                                class="fa-solid fa-right-from-bracket mr-2 w-4"></i> Logout</a>
+                    </div>
+                </div>
+                {% else %}
+                <a href="/login"
+                    class="px-5 py-2.5 text-slate-600 dark:text-slate-300 font-semibold hover:text-brand-600 dark:hover:text-brand-400 transition text-sm">Log
+                    In</a>
+                <a href="/signup"
+                    class="px-6 py-2.5 gradient-btn text-white font-bold rounded-full shadow-lg hover:shadow-xl transition transform text-sm">
+                    Get Started
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow relative w-full">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="container mx-auto mt-6 px-6 relative z-10">
+            {% for category, message in messages %}
+            <div data-aos="fade-down"
+                class="p-4 mb-4 rounded-xl border {{ 'bg-emerald-50 border-emerald-200 text-emerald-800' if category == 'success' else 'bg-rose-50 border-rose-200 text-rose-800' }} shadow-sm flex items-center">
+                <div
+                    class="flex-shrink-0 w-10 h-10 rounded-full {{ 'bg-emerald-100 text-emerald-600' if category == 'success' else 'bg-rose-100 text-rose-600' }} flex items-center justify-center mr-4">
+                    <i class="{{ 'fa-solid fa-check' if category == 'success' else 'fa-solid fa-exclamation' }}"></i>
+                </div>
+                <div>
+                    <h4
+                        class="font-bold text-sm uppercase tracking-wide {{ 'text-emerald-900' if category == 'success' else 'text-rose-900' }}">
+                        {{ 'Success' if category == 'success' else 'Error' }}</h4>
+                    <p class="text-sm">{{ message }}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="ml-auto text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Full-Screen MoodTravel Globe & Airplane Loading Overlay -->
+        <div id="mood-flight-loader" 
+             class="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-white/90 dark:bg-slate-950/90 backdrop-blur-md transition-opacity duration-300 opacity-0 pointer-events-none"
+             role="dialog" aria-modal="true" aria-label="Loading application content">
+            
+            <!-- Soft Ambient Background Glow -->
+            <div class="absolute w-96 h-96 bg-blue-500/10 dark:bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative flex flex-col items-center justify-center p-8 text-center max-w-lg mx-auto select-none">
+                
+                <!-- Globe & Orbit Container (approx 280px wide) -->
+                <div class="relative flex items-center justify-center w-72 h-72 md:w-80 md:h-80 mb-6">
+                    
+                    <!-- SVG Motion Path & Dotted Orbit Overlay -->
+                    <svg viewBox="0 0 300 300" class="absolute inset-0 w-full h-full overflow-visible pointer-events-none z-20">
+                        <defs>
+                            <filter id="planeGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#4f46e5" flood-opacity="0.8"/>
+                            </filter>
+                        </defs>
+                        
+                        <!-- Dotted Circular Orbit Path (Radius 125px, Center 150,150) -->
+                        <path id="airplaneOrbitPath" 
+                              d="M 150 25 A 125 125 0 1 1 149.99 25" 
+                              fill="none" 
+                              stroke="currentColor" 
+                              stroke-dasharray="6 6" 
+                              class="text-indigo-400/60 dark:text-indigo-300/50" 
+                              stroke-width="2" />
+
+                        <!-- Airplane Traveling Along Orbit Path with Forward-Facing Tangent Rotation (rotate="auto") -->
+                        <g filter="url(#planeGlow)">
+                            <path fill="currentColor" 
+                                  class="text-indigo-600 dark:text-indigo-400" 
+                                  d="M 0 -12 C 0.5 -12 1 -11 1 -9 L 1 -3 L 11 3 L 11 5 L 1 2 L 1 8 L 4 10 L 4 11.5 L 0 10.5 L -4 11.5 L -4 10 L -1 8 L -1 2 L -11 5 L -11 3 L -1 -3 L -1 -9 C -1 -11 -0.5 -12 0 -12 Z" 
+                                  transform="scale(1.3) rotate(90)">
+                                <animateMotion dur="3s" repeatCount="indefinite" rotate="auto">
+                                    <mpath href="#airplaneOrbitPath"/>
+                                </animateMotion>
+                            </path>
+                        </g>
+                    </svg>
+
+                    <!-- Realistic Unmasked Central Earth Globe (160px) - No Blue Gradient Overlays -->
+                    <div class="w-40 h-40 md:w-44 md:h-44 rounded-full relative overflow-hidden ring-2 ring-white/30 glow-earth flex-shrink-0 z-10 shadow-[0_15px_35px_rgba(0,0,0,0.5)] animate-earth-axial">
+                        <!-- 3D Globe Depth Lighting & Specular Highlight (Unmasked Real Earth) -->
+                        <div class="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.3)_0%,transparent_60%)] pointer-events-none"></div>
+                    </div>
+
+                </div>
+
+                <!-- Dynamic Message Container -->
+                <div class="space-y-3">
+                    <h3 id="flight-loader-message" class="text-xl md:text-2xl font-bold font-serif text-slate-900 dark:text-white transition-opacity duration-300 opacity-100 min-h-[40px] flex items-center justify-center">
+                        ✈ Preparing your journey...
+                    </h3>
+                    
+                    <!-- Modern Pulsing Progress Dots -->
+                    <div class="flex justify-center items-center gap-2 pt-1">
+                        <span class="w-3 h-3 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-bounce [animation-delay:-0.3s]"></span>
+                        <span class="w-3 h-3 rounded-full bg-blue-500 dark:bg-blue-400 animate-bounce [animation-delay:-0.15s]"></span>
+                        <span class="w-3 h-3 rounded-full bg-indigo-400 dark:bg-indigo-300 animate-bounce"></span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="relative z-10 w-full" id="page-content-wrapper">
+            {% block content %}{% endblock %}
+        </div>
+
+        <script>
+            (function() {
+                const LOADING_MESSAGES = [
+                    "✈ Preparing your journey...",
+                    "🌍 Finding amazing destinations...",
+                    "🗺 Creating your personalized itinerary...",
+                    "🏨 Searching the best hotels...",
+                    "✈ Searching flights...",
+                    "📍 Finding nearby attractions...",
+                    "🌄 Exploring hidden gems...",
+                    "🎒 Packing your adventure...",
+                    "🌅 Almost ready..."
+                ];
+
+                let messageInterval = null;
+                let currentMessageIndex = 0;
+
+                window.showGlobalLoader = function(customMsg) {
+                    const loader = document.getElementById('mood-flight-loader');
+                    const msgElem = document.getElementById('flight-loader-message');
+                    if (!loader || !msgElem) return;
+
+                    if (customMsg) {
+                        msgElem.textContent = customMsg;
+                    } else {
+                        currentMessageIndex = Math.floor(Math.random() * LOADING_MESSAGES.length);
+                        msgElem.textContent = LOADING_MESSAGES[currentMessageIndex];
+                    }
+
+                    // Show overlay and block user interaction
+                    loader.classList.remove('opacity-0', 'pointer-events-none');
+                    loader.classList.add('opacity-100', 'pointer-events-auto');
+
+                    // Start cycling messages if not custom
+                    if (messageInterval) clearInterval(messageInterval);
+                    messageInterval = setInterval(() => {
+                        msgElem.classList.add('opacity-0');
+                        setTimeout(() => {
+                            currentMessageIndex = (currentMessageIndex + 1) % LOADING_MESSAGES.length;
+                            msgElem.textContent = LOADING_MESSAGES[currentMessageIndex];
+                            msgElem.classList.remove('opacity-0');
+                        }, 200);
+                    }, 2000);
+                };
+
+                window.hideGlobalLoader = function() {
+                    const loader = document.getElementById('mood-flight-loader');
+                    if (!loader) return;
+
+                    if (messageInterval) {
+                        clearInterval(messageInterval);
+                        messageInterval = null;
+                    }
+
+                    loader.classList.remove('opacity-100', 'pointer-events-auto');
+                    loader.classList.add('opacity-0', 'pointer-events-none');
+                };
+
+                // Auto-trigger loader on link clicks and form submissions
+                document.addEventListener('DOMContentLoaded', () => {
+                    // Hide loader immediately when DOM is ready and page renders
+                    window.hideGlobalLoader();
+                    window.addEventListener('load', window.hideGlobalLoader);
+
+                    // Attach to links
+                    document.querySelectorAll('a').forEach(link => {
+                        link.addEventListener('click', (e) => {
+                            const href = link.getAttribute('href');
+                            const target = link.getAttribute('target');
+                            if (href && !href.startsWith('#') && !href.startsWith('javascript:') && target !== '_blank') {
+                                window.showGlobalLoader();
+                            }
+                        });
+                    });
+
+                    // Attach to forms (Login, Signup, New Trip, Booking, Settings, etc.)
+                    document.querySelectorAll('form').forEach(form => {
+                        form.addEventListener('submit', () => {
+                            window.showGlobalLoader();
+                        });
+                    });
+                });
+
+                // Show loader during beforeunload (route transitions)
+                window.addEventListener('beforeunload', () => {
+                    window.showGlobalLoader();
+                });
+            })();
+        </script>
+    </main>
+
+    <!-- Footer -->
+    <footer
+        class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pt-16 pb-8 mt-20">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <a href="/" class="flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-plane-departure text-brand-600 dark:text-brand-400 text-xl"></i>
+                        <span class="text-xl font-bold font-serif text-slate-900 dark:text-white">MoodTravel</span>
+                    </a>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
+                        Discover destinations that match your vibe. Powered by AI, designed for modern travelers.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 dark:text-white mb-4">Explore</h4>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                        <li><a href="#"
+                                class="hover:text-brand-600 dark:hover:text-brand-400 transition">Destinations</a></li>
+                        <li><a href="#" class="hover:text-brand-600 dark:hover:text-brand-400 transition">Weekend
+                                Getaways</a></li>
+                        <li><a href="#" class="hover:text-brand-600 dark:hover:text-brand-400 transition">Cultural
+                                Trips</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 dark:text-white mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                        <li><a href="#" class="hover:text-brand-600 dark:hover:text-brand-400 transition">About Us</a>
+                        </li>
+                        <li><a href="#" class="hover:text-brand-600 dark:hover:text-brand-400 transition">Careers</a>
+                        </li>
+                        <li><a href="#" class="hover:text-brand-600 dark:hover:text-brand-400 transition">Contact</a>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 dark:text-white mb-4">Follow Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-brand-50 dark:hover:bg-brand-900/50 hover:text-brand-600 dark:hover:text-brand-400 transition"><i
+                                class="fa-brands fa-twitter"></i></a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-pink-50 dark:hover:bg-pink-900/50 hover:text-pink-600 dark:hover:text-pink-400 transition"><i
+                                class="fa-brands fa-instagram"></i></a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition"><i
+                                class="fa-brands fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="border-t border-slate-100 dark:border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-slate-400 dark:text-slate-500 text-sm font-medium">&copy; 2025 MoodTravel AI. All rights
+                    reserved.</p>
+                <div class="flex items-center gap-1 text-sm text-slate-400 mt-4 md:mt-0">
+                    <span>Made with</span>
+                    <i class="fa-solid fa-heart text-rose-500 animate-pulse"></i>
+                    <span>for explorers</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS Loop
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 50,
+            easing: 'ease-out-cubic'
+        });
+    </script>
+</body>
+
+</html>
