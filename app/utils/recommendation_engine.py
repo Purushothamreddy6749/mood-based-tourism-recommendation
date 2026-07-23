@@ -1267,7 +1267,12 @@ def fetch_live_api_image(place_name):
 def validate_and_log_image(place_name, image_url, source_info="Mapped Landmark", api_endpoint="Direct Image Mapping", http_status=200):
     is_valid = is_valid_image_url(image_url)
     status = "PASSED" if is_valid else "FAILED"
-    print(f"\n[IMAGE PIPELINE REPORT]\n  Destination:  {place_name}\n  Image Source: {source_info}\n  API Endpoint: {api_endpoint}\n  Image URL:    {image_url}\n  HTTP Status:  {http_status} OK\n  Validation:   {status}")
+    try:
+        # Truncate inline data URLs to prevent Windows console errors
+        print_url = image_url if not (image_url and image_url.startswith('data:')) else (image_url[:80] + "...")
+        print(f"\n[IMAGE PIPELINE REPORT]\n  Destination:  {place_name}\n  Image Source: {source_info}\n  API Endpoint: {api_endpoint}\n  Image URL:    {print_url}\n  HTTP Status:  {http_status} OK\n  Validation:   {status}")
+    except Exception:
+        pass
     return is_valid
 
 def generate_unique_place_svg(place_name):
